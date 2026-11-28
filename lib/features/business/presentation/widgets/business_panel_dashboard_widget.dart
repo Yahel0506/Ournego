@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/features/business/domain/entities/app_schedule.dart';
@@ -10,15 +9,19 @@ import 'package:ournego/features/business/domain/entities/business_review_status
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/features/business/presentation/pages/components/business_hours_picker.dart';
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
-import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_editor_dropdown.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_header.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_background.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_labels.dart';
-import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_locked_center_card.dart';
-import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_quick_actions.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_name_row.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_preview_card.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_shortcuts.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_stats.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_status_badge.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_review_status_card.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_states.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/dialogs/location_editor_dialog.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/models/location_editor_result.dart';
+import 'package:ournego/shared/widgets/buttons/buttons.dart';
 import 'package:ournego/shared/widgets/ournego_alert_dialog.dart';
 import 'package:ournego/shared/widgets/ournego_form_dialog.dart';
 import 'package:ournego/shared/widgets/ournego_inputs.dart';
@@ -404,160 +407,126 @@ class _BusinessPanelDashboardWidgetState
     );
   }
 
+  void _comingSoon(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(OurnegoSnackbars.info(context, message));
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLogged = ref.watch(authSessionStatusProvider);
-    final profileAsync = isLogged ? ref.watch(profileStreamProvider) : null;
-    final profileImageUrl = versionedAvatarUrl(
-      profileAsync?.value?.profilePicture ?? '',
-      ref.watch(profileAvatarVersionProvider),
-    );
-    final bottomSafeArea = MediaQuery.of(context).padding.bottom;
+    final padding = MediaQuery.paddingOf(context);
     final ownedBusinessAsync = ref.watch(ownedBusinessProvider);
+    final ownedBusiness = ownedBusinessAsync.value;
+    // The design places the pill at 40 px; never above the status bar.
+    final headerTop = padding.top > 40 ? padding.top : 40.0;
 
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            CustomScrollView(
+      body: Stack(
+        children: [
+          BusinessPanelBackground(photoUrl: ownedBusiness?.images.firstOrNull),
+          Positioned.fill(
+            child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    OurnegoSpacingTokens.md,
-                    OurnegoSpacingTokens.md,
-                    OurnegoSpacingTokens.md,
-                    90 + bottomSafeArea,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      const SizedBox(height: OurnegoSpacingTokens.xxl),
-                      ...ownedBusinessAsync.when(
-                        loading: () => const <Widget>[
-                          BusinessPanelLoadingState(),
-                        ],
-                        error: (error, stackTrace) => <Widget>[
-                          BusinessPanelErrorState(
-                            onRetry: () =>
-                                ref.invalidate(ownedBusinessProvider),
-                          ),
-                        ],
-                        data: (ownedBusiness) {
-                          if (ownedBusiness == null) {
-                            return const <Widget>[BusinessPanelEmptyState()];
-                          }
-
-                          return <Widget>[
-                            const SizedBox(height: 64),
-                            Text(
-                              ownedBusiness.name,
-                              textAlign: TextAlign.center,
-                              style: OurnegoTextStyles.onboardingHeader,
-                            ),
-                            BusinessPanelReviewStatusCard(
-                              ownedBusiness: ownedBusiness,
-                              onRequestReview: _isSaving
-                                  ? null
-                                  : () => _requestReview(ownedBusiness),
-                            ),
-                            const SizedBox(height: 64),
-                            BusinessPanelEditorDropdown(
-                              isExpanded: _isEditorExpanded,
-                              onChanged: (expanded) {
-                                setState(() {
-                                  _isEditorExpanded = expanded;
-                                });
-                              },
-                              ownedBusiness: ownedBusiness,
-                              onEditIdentity: (origin) =>
-                                  _editIdentity(ownedBusiness, origin),
-                              onAddGalleryImage: () =>
-                                  _addGalleryImage(ownedBusiness),
-                              onDeleteGalleryImage: (imageUrl) =>
-                                  _deleteGalleryImage(
-                                    business: ownedBusiness,
-                                    imageUrl: imageUrl,
-                                  ),
-                              onEditLocation: () =>
-                                  _editLocation(ownedBusiness),
-                              onEditPhone: (origin) =>
-                                  _editPhone(ownedBusiness, origin),
-                              onEditHours: (origin) =>
-                                  _editHours(ownedBusiness, origin),
-                            ),
-                            const SizedBox(height: OurnegoSpacingTokens.md),
-                            BusinessPanelLockedCenterCard(
-                              onTap: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  OurnegoSnackbars.info(
-                                    context,
-                                    'Mi centro se habilitara en la siguiente fase.',
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(height: OurnegoSpacingTokens.md),
-                            BusinessPanelQuickActions(
-                              businessId: ownedBusiness.id,
-                              onPlaceholderTap: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  OurnegoSnackbars.info(
-                                    context,
-                                    'Esta accion estara disponible pronto.',
-                                  ),
-                                );
-                              },
-                            ),
-                          ];
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (_isSaving)
-              const Positioned.fill(
-                child: ColoredBox(
-                  color: Color(0x55000000),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                headerTop + 150,
+                24,
+                88 + padding.bottom,
               ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                height: 30,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      Theme.of(context).scaffoldBackgroundColor,
-                      Theme.of(
-                        context,
-                      ).scaffoldBackgroundColor.withValues(alpha: 0),
-                    ],
-                  ),
+              child: ownedBusinessAsync.when(
+                loading: () => const BusinessPanelLoadingState(),
+                error: (error, stackTrace) => BusinessPanelErrorState(
+                  onRetry: () => ref.invalidate(ownedBusinessProvider),
                 ),
+                data: (business) {
+                  if (business == null) return const BusinessPanelEmptyState();
+                  return _content(business);
+                },
               ),
             ),
-            Align(
-              alignment: Alignment.topCenter,
-              child: Container(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: BusinessPanelHeader(
-                    profileImageUrl: profileImageUrl,
-                    isLogged: isLogged,
-                  ),
-                ),
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            top: headerTop,
+            child: BusinessPanelHeader(isLogged: isLogged),
+          ),
+          if (_isSaving)
+            const Positioned.fill(
+              child: ColoredBox(
+                color: Color(0x55000000),
+                child: Center(child: CircularProgressIndicator()),
               ),
             ),
-          ],
-        ),
+        ],
       ),
+    );
+  }
+
+  Widget _content(OwnedBusinessProfile business) {
+    final status = business.reviewStatus;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BusinessPanelStatusBadge(status: status),
+        const SizedBox(height: 12),
+        BusinessPanelNameRow(businessId: business.id, name: business.name),
+        if (status != BusinessReviewStatus.approved) ...[
+          const SizedBox(height: 16),
+          BusinessPanelReviewStatusCard(
+            ownedBusiness: business,
+            onRequestReview: _isSaving ? null : () => _requestReview(business),
+          ),
+        ],
+        const SizedBox(height: 20),
+        BusinessPanelStats(businessId: business.id),
+        const SizedBox(height: 24),
+        OurnegoButton.primary(
+          key: const Key('editBusinessButton'),
+          size: OurnegoButtonSize.large,
+          expanded: true,
+          label: 'Editar mi negocio',
+          icon: Icons.edit_outlined,
+          trailingIcon: _isEditorExpanded
+              ? Icons.keyboard_arrow_down_rounded
+              : Icons.chevron_right_rounded,
+          onPressed: () =>
+              setState(() => _isEditorExpanded = !_isEditorExpanded),
+        ),
+        AnimatedSize(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: _isEditorExpanded
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: BusinessPanelPreviewCard(
+                    ownedBusiness: business,
+                    onEditIdentity: (origin) => _editIdentity(business, origin),
+                    onAddGalleryImage: () => _addGalleryImage(business),
+                    onDeleteGalleryImage: (imageUrl) => _deleteGalleryImage(
+                      business: business,
+                      imageUrl: imageUrl,
+                    ),
+                    onEditLocation: () => _editLocation(business),
+                    onEditPhone: (origin) => _editPhone(business, origin),
+                    onEditHours: (origin) => _editHours(business, origin),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+        const SizedBox(height: 29),
+        BusinessPanelShortcuts(
+          onCatalogTap: () => _comingSoon('Catálogo estará disponible pronto.'),
+          onCenterTap: () =>
+              _comingSoon('Mi centro se habilitará en la siguiente fase.'),
+        ),
+      ],
     );
   }
 }
