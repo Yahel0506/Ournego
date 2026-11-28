@@ -21,6 +21,7 @@ import 'package:ournego/features/business/domain/usecases/delete_business_phone_
 import 'package:ournego/features/business/domain/usecases/get_addresses_suggestions_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_my_business_confirmation_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_owned_business_usecase.dart';
+import 'package:ournego/features/business/domain/usecases/reorder_business_images_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/watch_owned_business_review_state_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_business_panel_metrics_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/insert_business_image_usecase.dart';
@@ -136,6 +137,12 @@ final insertBusinessImageUsecaseProvider = Provider<InsertBusinessImageUsecase>(
     return InsertBusinessImageUsecase(repository: repository);
   },
 );
+
+final reorderBusinessImagesUsecaseProvider =
+    Provider<ReorderBusinessImagesUsecase>((ref) {
+      final repository = ref.watch(businessRepositoryProvider);
+      return ReorderBusinessImagesUsecase(repository: repository);
+    });
 
 final deleteBusinessImageUsecaseProvider = Provider<DeleteBusinessImageUsecase>(
   (ref) {

@@ -68,6 +68,12 @@ abstract class BusinessRepository {
     required BusinessImageData image,
   });
 
+  /// Saves the photo order; the first photo is the main one.
+  Future<Either<Failure, void>> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  });
+
   Future<Either<Failure, void>> deleteBusinessImage({
     required String businessId,
     required String imageUrl,

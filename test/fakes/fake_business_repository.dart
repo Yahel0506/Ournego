@@ -52,6 +52,14 @@ class FakeBusinessRepository implements BusinessRepository {
   }
 
   @override
+  Future<Either<Failure, void>> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  }) async {
+    return const Right(null);
+  }
+
+  @override
   Stream<String?> watchOwnedBusinessReviewState() => const Stream.empty();
 
   @override

@@ -324,6 +324,27 @@ class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   @override
+  Future<Either<Failure, void>> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  }) async {
+    try {
+      await businessDatasource.reorderBusinessImages(
+        businessId: businessId,
+        imageUrls: imageUrls,
+      );
+      return const Right(null);
+    } on BusinessRegistrationUnauthorizedException {
+      return Left(BusinessRegistrationUnauthorizedFailure());
+    } on BusinessRegistrationNetworkException {
+      return Left(BusinessRegistrationNetworkFailure());
+    } catch (e) {
+      if (isNetworkError(e)) return Left(BusinessRegistrationNetworkFailure());
+      return Left(BusinessRegistrationUnknownFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> deleteBusinessImage({
     required String businessId,
     required String imageUrl,

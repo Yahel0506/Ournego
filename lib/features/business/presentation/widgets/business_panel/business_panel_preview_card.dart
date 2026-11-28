@@ -21,6 +21,8 @@ class BusinessPanelPreviewCard extends StatelessWidget {
     required this.onEditDescription,
     required this.onAddGalleryImage,
     required this.onDeleteGalleryImage,
+    required this.onMakePrimaryGalleryImage,
+    required this.onReorderGalleryImages,
     required this.onEditLocation,
     required this.onEditPhone,
     required this.onEditHours,
@@ -32,6 +34,8 @@ class BusinessPanelPreviewCard extends StatelessWidget {
   final ValueChanged<ContainerTransformOriginController> onEditDescription;
   final VoidCallback onAddGalleryImage;
   final ValueChanged<String> onDeleteGalleryImage;
+  final ValueChanged<String> onMakePrimaryGalleryImage;
+  final ValueChanged<List<String>> onReorderGalleryImages;
   final VoidCallback onEditLocation;
   final ValueChanged<ContainerTransformOriginController> onEditPhone;
   final ValueChanged<ContainerTransformOriginController> onEditHours;
@@ -65,6 +69,8 @@ class BusinessPanelPreviewCard extends StatelessWidget {
           images: ownedBusiness.images,
           onDeleteImage: onDeleteGalleryImage,
           onAddImage: onAddGalleryImage,
+          onMakePrimary: onMakePrimaryGalleryImage,
+          onReorder: onReorderGalleryImages,
         ),
         const SizedBox(height: _blockGap),
         BusinessPanelLocationCard(

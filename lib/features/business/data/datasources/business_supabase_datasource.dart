@@ -364,6 +364,33 @@ class BusinessSupabaseDatasource {
     });
   }
 
+  /// Saves the order of the photos; the first one is the main photo. Only the
+  /// photos the business already has are kept, so a stale list from the client
+  /// can neither add nor drop any.
+  Future<void> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  }) async {
+    await _runProtectedWrite(() async {
+      final existing = await _supabase
+          .from('businesses')
+          .select('images')
+          .eq('business_id', businessId)
+          .single();
+      final current = (existing['images'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList();
+      final ordered = <String>[
+        ...imageUrls.where(current.contains),
+        ...current.where((url) => !imageUrls.contains(url)),
+      ];
+      await _supabase
+          .from('businesses')
+          .update({'images': ordered})
+          .eq('business_id', businessId);
+    });
+  }
+
   Future<void> deleteBusinessImage({
     required String businessId,
     required String imageUrl,

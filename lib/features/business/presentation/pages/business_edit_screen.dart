@@ -364,6 +364,23 @@ class _BusinessEditScreenState extends ConsumerState<BusinessEditScreen> {
     );
   }
 
+  Future<void> _reorderGalleryImages({
+    required OwnedBusinessProfile business,
+    required List<String> imageUrls,
+  }) async {
+    await _runMutation(
+      () async {
+        final result = await ref.read(reorderBusinessImagesUsecaseProvider)(
+          businessId: business.id,
+          imageUrls: imageUrls,
+        );
+        if (result.isLeft()) throw Exception('reorder images failed');
+      },
+      business: business,
+      changesPublicData: true,
+    );
+  }
+
   Future<void> _deleteGalleryImage({
     required OwnedBusinessProfile business,
     required String imageUrl,
@@ -415,6 +432,7 @@ class _BusinessEditScreenState extends ConsumerState<BusinessEditScreen> {
                           32 + padding.bottom,
                         ),
                         child: ownedBusinessAsync.when(
+                          skipLoadingOnReload: true,
                           loading: () => const BusinessPanelLoadingState(),
                           error: (error, stackTrace) => BusinessPanelErrorState(
                             onRetry: () =>
@@ -434,6 +452,21 @@ class _BusinessEditScreenState extends ConsumerState<BusinessEditScreen> {
                                   _editDescription(business, origin),
                               onAddGalleryImage: () =>
                                   _addGalleryImage(business),
+                              onMakePrimaryGalleryImage: (url) =>
+                                  _reorderGalleryImages(
+                                    business: business,
+                                    imageUrls: [
+                                      url,
+                                      ...business.images.where(
+                                        (image) => image != url,
+                                      ),
+                                    ],
+                                  ),
+                              onReorderGalleryImages: (urls) =>
+                                  _reorderGalleryImages(
+                                    business: business,
+                                    imageUrls: urls,
+                                  ),
                               onDeleteGalleryImage: (imageUrl) =>
                                   _deleteGalleryImage(
                                     business: business,
