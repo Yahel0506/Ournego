@@ -17,45 +17,38 @@ class BusinessPanelGallery extends StatelessWidget {
   final ValueChanged<String> onDeleteImage;
   final VoidCallback onAddImage;
 
+  static const double _tileRadius = 20;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     if (images.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(OurnegoSpacingTokens.md),
-        decoration: BoxDecoration(
-          color: colorScheme.inverseSurface.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(OurnegoRadiusTokens.md),
-          border: Border.all(color: colorScheme.outline.withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          children: [
-            const Icon(
-              Icons.warning_amber_rounded,
-              color: OurnegoColorTokens.warning,
-              size: 34,
-            ),
-            const SizedBox(height: OurnegoSpacingTokens.xs),
-            const Text(
-              'Debes agregar al menos una imagen de tu negocio.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: OurnegoSpacingTokens.sm),
-            OurnegoButton.primary(
-              size: OurnegoButtonSize.compact,
-              label: 'Agregar imagen',
-              icon: Icons.add_rounded,
-              onPressed: onAddImage,
-            ),
-          ],
-        ),
+      return Column(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: OurnegoColorTokens.warning,
+            size: 34,
+          ),
+          const SizedBox(height: OurnegoSpacingTokens.xs),
+          const Text(
+            'Debes agregar al menos una imagen de tu negocio.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: OurnegoSpacingTokens.sm),
+          OurnegoButton.primary(
+            size: OurnegoButtonSize.compact,
+            label: 'Agregar imagen',
+            icon: Icons.add_rounded,
+            onPressed: onAddImage,
+          ),
+        ],
       );
     }
 
     final canDelete = images.length > 1;
     return SizedBox(
-      height: 120,
+      height: 160,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: images.length,
@@ -64,19 +57,16 @@ class BusinessPanelGallery extends StatelessWidget {
         itemBuilder: (context, index) {
           final imageUrl = images[index];
           return Container(
-            width: 130,
+            width: 150,
             decoration: BoxDecoration(
               color: colorScheme.inverseSurface.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(OurnegoRadiusTokens.md),
-              border: Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.3),
-              ),
+              borderRadius: BorderRadius.circular(_tileRadius),
             ),
             child: Stack(
               children: [
                 Positioned.fill(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(OurnegoRadiusTokens.md),
+                    borderRadius: BorderRadius.circular(_tileRadius),
                     child: Image.network(
                       imageUrl,
                       fit: BoxFit.cover,

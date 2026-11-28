@@ -93,9 +93,20 @@ class _IconAction extends StatelessWidget {
 /// reappears from the right; otherwise it stays static. The right edge fades
 /// out next to the icons.
 class BusinessPanelNameMarquee extends StatelessWidget {
-  const BusinessPanelNameMarquee({super.key, required this.name});
+  const BusinessPanelNameMarquee({
+    super.key,
+    required this.name,
+    this.style,
+    this.alignment = Alignment.centerLeft,
+  });
 
   final String name;
+
+  /// Defaults to the display style in the primary text color.
+  final TextStyle? style;
+
+  /// Where the name sits when it fits (it only scrolls when it does not).
+  final Alignment alignment;
 
   static const double _gap = 48;
   static const double _speed = 40; // px per second
@@ -103,9 +114,11 @@ class BusinessPanelNameMarquee extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = OurnegoTextStyles.display.copyWith(
-      color: Theme.of(context).colorScheme.onSurface,
-    );
+    final style =
+        this.style ??
+        OurnegoTextStyles.display.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+        );
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return LayoutBuilder(
@@ -133,7 +146,7 @@ class BusinessPanelNameMarquee extends StatelessWidget {
         if (!overflows) {
           return SizedBox(
             height: height,
-            child: Align(alignment: Alignment.centerLeft, child: text(null)),
+            child: Align(alignment: alignment, child: text(null)),
           );
         }
 

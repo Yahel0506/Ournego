@@ -61,6 +61,7 @@ class BusinessRoutes {
   static const panel = '/business-panel';
   static const register = '/register-business';
   static const form = '/business-form';
+  static const edit = '/edit-business';
 }
 
 // |---------------------------------| \\

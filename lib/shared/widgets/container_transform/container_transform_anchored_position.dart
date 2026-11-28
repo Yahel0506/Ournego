@@ -21,6 +21,7 @@ class ContainerTransformAnchoredPosition extends StatefulWidget {
     required this.child,
     this.gap = 4,
     this.screenMargin = 8,
+    this.centered = false,
   });
 
   final Widget child;
@@ -30,6 +31,10 @@ class ContainerTransformAnchoredPosition extends StatefulWidget {
 
   /// Minimum distance to the screen edges and the system insets.
   final double screenMargin;
+
+  /// Centers the content on the anchor instead of aligning it with the
+  /// anchor's start edge.
+  final bool centered;
 
   @override
   State<ContainerTransformAnchoredPosition> createState() =>
@@ -67,6 +72,7 @@ class _ContainerTransformAnchoredPositionState
         ),
         gap: widget.gap,
         margin: widget.screenMargin,
+        centered: widget.centered,
       ),
       child: widget.child,
     );
@@ -80,6 +86,7 @@ class _AnchoredPositionDelegate extends SingleChildLayoutDelegate {
     required this.insets,
     required this.gap,
     required this.margin,
+    required this.centered,
   });
 
   final Rect? anchor;
@@ -87,6 +94,7 @@ class _AnchoredPositionDelegate extends SingleChildLayoutDelegate {
   final EdgeInsets insets;
   final double gap;
   final double margin;
+  final bool centered;
 
   Rect _usable(Size size) => Rect.fromLTRB(
     insets.left + margin,
@@ -134,7 +142,9 @@ class _AnchoredPositionDelegate extends SingleChildLayoutDelegate {
     final placeBelow = fitsBelow || (!fitsAbove && below >= above);
     final y = placeBelow ? a.bottom + gap : a.top - gap - childSize.height;
 
-    final x = textDirection == TextDirection.rtl
+    final x = centered
+        ? a.center.dx - childSize.width / 2
+        : textDirection == TextDirection.rtl
         ? a.right - childSize.width
         : a.left;
 
@@ -152,5 +162,6 @@ class _AnchoredPositionDelegate extends SingleChildLayoutDelegate {
       old.textDirection != textDirection ||
       old.insets != insets ||
       old.gap != gap ||
-      old.margin != margin;
+      old.margin != margin ||
+      old.centered != centered;
 }

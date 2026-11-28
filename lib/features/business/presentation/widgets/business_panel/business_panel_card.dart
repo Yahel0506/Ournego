@@ -7,11 +7,14 @@ import 'package:ournego/core/theme/tokens/ournego_radius_tokens.dart';
 class BusinessPanelCard extends StatelessWidget {
   const BusinessPanelCard({
     super.key,
-    required this.height,
     required this.child,
+    this.height,
+    this.padding,
   });
 
-  final double height;
+  /// Fixed height, or null to fit the content.
+  final double? height;
+  final EdgeInsetsGeometry? padding;
   final Widget child;
 
   /// Solid border color for the cards, equal to outline @30% over surface.
@@ -30,6 +33,7 @@ class BusinessPanelCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(OurnegoRadiusTokens.container),
         border: Border.all(color: borderColor(colorScheme)),
       ),
+      padding: padding,
       child: child,
     );
   }
@@ -80,6 +84,25 @@ class _BusinessPanelPressScaleState extends State<BusinessPanelPressScale> {
           curve: Curves.easeOut,
           child: widget.child,
         ),
+      ),
+    );
+  }
+}
+
+/// Plain pencil that tells the content can be edited. It is not a button: the
+/// whole tile it sits in is what gets tapped.
+class BusinessPanelEditHint extends StatelessWidget {
+  const BusinessPanelEditHint({super.key, this.size = 20});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Icon(
+        Icons.edit_rounded,
+        size: size,
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
       ),
     );
   }

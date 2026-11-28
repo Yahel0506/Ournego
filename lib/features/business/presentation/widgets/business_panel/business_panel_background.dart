@@ -17,12 +17,34 @@ class BusinessPanelBackground extends StatelessWidget {
 
   final String? photoUrl;
 
+  /// Bigger blobs for screens without a photo (the edit screen).
+  static const List<AnimatedBackgroundBlob> largeBlobs = [
+    AnimatedBackgroundBlob(
+      color: OurnegoColors.aguamarina,
+      width: 340,
+      height: 340,
+      opacity: 0.2,
+    ),
+    AnimatedBackgroundBlob(
+      color: OurnegoColors.azulCielo,
+      width: 380,
+      height: 380,
+      opacity: 0.14,
+    ),
+    AnimatedBackgroundBlob(
+      color: OurnegoColors.verdeCastleton,
+      width: 300,
+      height: 300,
+      opacity: 0.06,
+    ),
+  ];
+
   static const double _photoHeight = 560;
   static const double _bleed = 24;
 
   /// Smaller and fainter than the default blobs so they do not compete with
   /// the content.
-  static const List<AnimatedBackgroundBlob> _blobs = [
+  static const List<AnimatedBackgroundBlob> blobs = [
     AnimatedBackgroundBlob(
       color: OurnegoColors.aguamarina,
       width: 180,
@@ -107,7 +129,7 @@ class BusinessPanelBackground extends StatelessWidget {
         children: [
           // Below the photo: its backdrop blur only softens the blobs.
           const Positioned.fill(
-            child: RepaintBoundary(child: AnimatedBackground(blobs: _blobs)),
+            child: RepaintBoundary(child: AnimatedBackground(blobs: blobs)),
           ),
           Positioned(
             left: 0,

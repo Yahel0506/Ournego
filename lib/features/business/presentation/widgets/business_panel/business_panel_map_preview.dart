@@ -2,24 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:ournego/core/mapbox_config.dart';
-import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/core/theme/tokens/ournego_radius_tokens.dart';
-import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
-import 'package:ournego/shared/widgets/buttons/buttons.dart';
 
 class BusinessPanelMapPreview extends StatelessWidget {
   const BusinessPanelMapPreview({
     super.key,
-    required this.address,
     required this.latitude,
     required this.longitude,
-    required this.onEdit,
+    this.radius = OurnegoRadiusTokens.xl,
   });
 
-  final String address;
   final double latitude;
   final double longitude;
-  final VoidCallback onEdit;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -27,17 +22,16 @@ class BusinessPanelMapPreview extends StatelessWidget {
     final token = MapboxConfig.accessToken;
     final hasMapbox = token.isNotEmpty;
     return Container(
-      height: 120,
+      height: 160,
       decoration: BoxDecoration(
         color: colorScheme.inverseSurface.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(OurnegoRadiusTokens.md),
-        border: Border.all(color: colorScheme.outline.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: Stack(
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(OurnegoRadiusTokens.md),
+              borderRadius: BorderRadius.circular(radius),
               child: IgnorePointer(
                 child: FlutterMap(
                   options: MapOptions(
@@ -71,27 +65,6 @@ class BusinessPanelMapPreview extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-          ),
-          Positioned(
-            left: OurnegoSpacingTokens.sm,
-            bottom: OurnegoSpacingTokens.sm,
-            right: OurnegoSpacingTokens.sm,
-            child: Text(
-              address,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: OurnegoTextStyles.body.copyWith(fontSize: 12),
-            ),
-          ),
-          Positioned(
-            right: OurnegoSpacingTokens.xs,
-            top: OurnegoSpacingTokens.xs,
-            child: OurnegoIconButton(
-              size: OurnegoIconButtonSize.s28,
-              icon: Icons.edit_rounded,
-              semanticLabel: 'Editar ubicación',
-              onPressed: onEdit,
             ),
           ),
         ],

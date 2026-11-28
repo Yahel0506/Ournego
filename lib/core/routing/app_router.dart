@@ -22,6 +22,7 @@ import 'package:ournego/features/auth/presentation/pages/signup_email_screen.dar
 import 'package:ournego/features/auth/presentation/pages/verify_email_screen.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/features/auth/presentation/providers/session_expiry_providers.dart';
+import 'package:ournego/features/business/presentation/pages/business_edit_screen.dart';
 import 'package:ournego/features/business/presentation/pages/business_form_screen.dart';
 import 'package:ournego/features/business/presentation/pages/business_panel_screen.dart';
 import 'package:ournego/features/business/presentation/pages/register_business_screen.dart';
@@ -232,6 +233,11 @@ GoRouter createAppRouter({
         path: BusinessRoutes.register,
         name: 'register-business',
         builder: (context, state) => const RegisterBusinessScreen(),
+      ),
+      GoRoute(
+        path: BusinessRoutes.edit,
+        name: 'business-edit',
+        builder: (context, state) => const BusinessEditScreen(),
       ),
       GoRoute(
         path: BusinessRoutes.form,

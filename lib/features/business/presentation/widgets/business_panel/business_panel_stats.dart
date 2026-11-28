@@ -41,7 +41,7 @@ class BusinessPanelStats extends ConsumerWidget {
                 label: 'Interacciones',
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: _StatCard(
                 accent: OurnegoColorTokens.azulCielo,
@@ -53,7 +53,7 @@ class BusinessPanelStats extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _StatCard(
           accent: _amber,
           iconBuilder: (c) => Icon(Icons.star_rounded, size: 28, color: c),
@@ -113,6 +113,7 @@ class _StatCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: OurnegoTextStyles.headline.copyWith(
+                      fontSize: 22,
                       color: colorScheme.onSurface,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -121,7 +122,7 @@ class _StatCard extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: OurnegoTextStyles.bodyCompact.copyWith(
+                    style: OurnegoTextStyles.caption.copyWith(
                       color: colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
