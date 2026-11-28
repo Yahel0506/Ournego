@@ -125,6 +125,15 @@ class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   @override
+  Stream<String?> watchOwnedBusinessReviewState() {
+    return businessDatasource.watchOwnedBusinessReviewState().handleError((
+      Object error,
+    ) {
+      debugPrint('Owned business realtime error: $error');
+    });
+  }
+
+  @override
   Future<Either<Failure, OwnedBusinessProfile?>> getOwnedBusiness() async {
     try {
       final data = await businessDatasource.getOwnedBusiness();
@@ -306,6 +315,27 @@ class BusinessRepositoryImpl implements BusinessRepository {
       return Left(BusinessRegistrationValidationFailure());
     } on BusinessRegistrationImageUploadException {
       return Left(BusinessRegistrationImageUploadFailure());
+    } on BusinessRegistrationNetworkException {
+      return Left(BusinessRegistrationNetworkFailure());
+    } catch (e) {
+      if (isNetworkError(e)) return Left(BusinessRegistrationNetworkFailure());
+      return Left(BusinessRegistrationUnknownFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  }) async {
+    try {
+      await businessDatasource.reorderBusinessImages(
+        businessId: businessId,
+        imageUrls: imageUrls,
+      );
+      return const Right(null);
+    } on BusinessRegistrationUnauthorizedException {
+      return Left(BusinessRegistrationUnauthorizedFailure());
     } on BusinessRegistrationNetworkException {
       return Left(BusinessRegistrationNetworkFailure());
     } catch (e) {

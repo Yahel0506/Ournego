@@ -41,7 +41,6 @@ void main() {
             child: Builder(
               builder: (context) => BusinessPanelInfoGrid(
                 ownedBusiness: _business,
-                onEditLocation: () => calls.add('location'),
                 onEditPhone: (origin) {
                   calls.add('phone');
                   showOurnegoDialog<void>(
@@ -69,11 +68,10 @@ void main() {
 
   testWidgets('each tile reports its own edit', (tester) async {
     final calls = await pump(tester);
-    expect(edits, findsNWidgets(3));
+    expect(edits, findsNWidgets(2));
 
-    await tester.tap(edits.at(0));
-    await tester.tap(edits.at(2));
-    expect(calls, ['location', 'hours']);
+    await tester.tap(edits.at(1));
+    expect(calls, ['hours']);
   });
 
   testWidgets('the phone editor grows out of its tile', (tester) async {
@@ -81,13 +79,13 @@ void main() {
     final tile = tester.getRect(
       find
           .ancestor(
-            of: edits.at(1),
+            of: edits.at(0),
             matching: find.byType(ContainerTransformTrigger),
           )
           .first,
     );
 
-    await tester.tap(edits.at(1));
+    await tester.tap(edits.at(0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
 
@@ -108,7 +106,7 @@ void main() {
           .descendant(
             of: find
                 .ancestor(
-                  of: edits.at(1),
+                  of: edits.at(0),
                   matching: find.byType(ContainerTransformTrigger),
                 )
                 .first,

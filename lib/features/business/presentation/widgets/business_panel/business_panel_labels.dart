@@ -58,3 +58,35 @@ String businessTypeLabel(int category) {
       return 'Otro';
   }
 }
+
+/// Icon of a business category (same icons as the map markers).
+IconData businessCategoryIcon(int category) {
+  switch (category) {
+    case 0:
+      return Icons.restaurant_rounded;
+    case 1:
+      return Icons.shopping_bag_rounded;
+    case 2:
+      return Icons.person_rounded;
+    case 3:
+      return Icons.business_rounded;
+    case 4:
+      return Icons.health_and_safety_rounded;
+    case 5:
+      return Icons.school_rounded;
+    case 6:
+      return Icons.construction_rounded;
+    case 7:
+      return Icons.directions_car_rounded;
+    case 8:
+      return Icons.theaters_rounded;
+    case 9:
+      return Icons.computer_rounded;
+    case 10:
+      return Icons.handshake_rounded;
+    case 11:
+      return Icons.category_rounded;
+    default:
+      return Icons.help_rounded;
+  }
+}

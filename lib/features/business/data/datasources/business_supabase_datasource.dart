@@ -364,6 +364,33 @@ class BusinessSupabaseDatasource {
     });
   }
 
+  /// Saves the order of the photos; the first one is the main photo. Only the
+  /// photos the business already has are kept, so a stale list from the client
+  /// can neither add nor drop any.
+  Future<void> reorderBusinessImages({
+    required String businessId,
+    required List<String> imageUrls,
+  }) async {
+    await _runProtectedWrite(() async {
+      final existing = await _supabase
+          .from('businesses')
+          .select('images')
+          .eq('business_id', businessId)
+          .single();
+      final current = (existing['images'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList();
+      final ordered = <String>[
+        ...imageUrls.where(current.contains),
+        ...current.where((url) => !imageUrls.contains(url)),
+      ];
+      await _supabase
+          .from('businesses')
+          .update({'images': ordered})
+          .eq('business_id', businessId);
+    });
+  }
+
   Future<void> deleteBusinessImage({
     required String businessId,
     required String imageUrl,
@@ -507,6 +534,32 @@ class BusinessSupabaseDatasource {
         .maybeSingle();
 
     return response != null;
+  }
+
+  /// Realtime signature of the owner's listing review state (status, reviewer
+  /// reason, pending rule, dates and visibility). Emits null when the user has
+  /// no listing. Used to refresh the panel when a reviewer decides on it.
+  Stream<String?> watchOwnedBusinessReviewState() {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return Stream.value(null);
+
+    return _supabase
+        .from('businesses')
+        .stream(primaryKey: ['business_id'])
+        .eq('owner_id', user.id)
+        .map((rows) {
+          if (rows.isEmpty) return null;
+          final row = rows.first;
+          return [
+            row['status'],
+            row['rejection_reason'],
+            row['pending_issue_code'],
+            row['submitted_at'],
+            row['reviewed_at'],
+            row['is_active'],
+          ].join('|');
+        })
+        .distinct();
   }
 
   Future<Map<String, dynamic>?> getOwnedBusiness() async {

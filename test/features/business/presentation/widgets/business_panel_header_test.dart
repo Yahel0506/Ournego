@@ -14,9 +14,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => Scaffold(
-            body: BusinessPanelHeader(profileImageUrl: '', isLogged: isLogged),
-          ),
+          builder: (_, _) =>
+              Scaffold(body: BusinessPanelHeader(isLogged: isLogged)),
         ),
         GoRoute(
           path: AuthRoutes.authSelection,
@@ -46,7 +45,7 @@ void main() {
   ) async {
     await pump(tester, isLogged: true);
 
-    await tester.tap(find.bySemanticsLabel('Perfil'));
+    await tester.tap(find.bySemanticsLabel('Ajustes'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('profileMenuDialog')), findsOneWidget);

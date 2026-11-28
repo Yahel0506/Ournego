@@ -22,6 +22,7 @@ import 'package:ournego/features/auth/presentation/pages/signup_email_screen.dar
 import 'package:ournego/features/auth/presentation/pages/verify_email_screen.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/features/auth/presentation/providers/session_expiry_providers.dart';
+import 'package:ournego/features/business/presentation/pages/business_edit_screen.dart';
 import 'package:ournego/features/business/presentation/pages/business_form_screen.dart';
 import 'package:ournego/features/business/presentation/pages/business_panel_screen.dart';
 import 'package:ournego/features/business/presentation/pages/register_business_screen.dart';
@@ -35,6 +36,11 @@ import 'package:ournego/features/onboarding/presentation/pages/onboarding_screen
 import 'package:ournego/shared/widgets/buttons/buttons.dart';
 
 import '../debugging/presentation/pages/debug_panel_screen.dart';
+
+/// Every map route (plain, listing and deep link) shares one page key, so
+/// moving between them updates the single [MapScreen] instead of building a
+/// second one next to it (it owns GlobalKeys that cannot be duplicated).
+const ValueKey<String> _mapPageKey = ValueKey<String>('mapPage');
 
 GoRouter createAppRouter({
   required bool startOnMap,
@@ -172,7 +178,7 @@ GoRouter createAppRouter({
                 path: MapRoutes.map,
                 name: 'map',
                 pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
+                  key: _mapPageKey,
                   child: const MapScreen(initialBusinessId: null),
                 ),
               ),
@@ -182,7 +188,7 @@ GoRouter createAppRouter({
                 pageBuilder: (context, state) {
                   final businessId = state.pathParameters['id'];
                   return NoTransitionPage(
-                    key: state.pageKey,
+                    key: _mapPageKey,
                     child: MapScreen(initialBusinessId: businessId),
                   );
                 },
@@ -193,7 +199,7 @@ GoRouter createAppRouter({
                 pageBuilder: (context, state) {
                   final businessId = state.pathParameters['id'];
                   return NoTransitionPage(
-                    key: state.pageKey,
+                    key: _mapPageKey,
                     child: MapScreen(initialBusinessId: businessId),
                   );
                 },
@@ -227,6 +233,11 @@ GoRouter createAppRouter({
         path: BusinessRoutes.register,
         name: 'register-business',
         builder: (context, state) => const RegisterBusinessScreen(),
+      ),
+      GoRoute(
+        path: BusinessRoutes.edit,
+        name: 'business-edit',
+        builder: (context, state) => const BusinessEditScreen(),
       ),
       GoRoute(
         path: BusinessRoutes.form,
