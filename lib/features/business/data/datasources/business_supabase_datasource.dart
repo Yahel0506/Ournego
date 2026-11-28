@@ -509,6 +509,32 @@ class BusinessSupabaseDatasource {
     return response != null;
   }
 
+  /// Realtime signature of the owner's listing review state (status, reviewer
+  /// reason, pending rule, dates and visibility). Emits null when the user has
+  /// no listing. Used to refresh the panel when a reviewer decides on it.
+  Stream<String?> watchOwnedBusinessReviewState() {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return Stream.value(null);
+
+    return _supabase
+        .from('businesses')
+        .stream(primaryKey: ['business_id'])
+        .eq('owner_id', user.id)
+        .map((rows) {
+          if (rows.isEmpty) return null;
+          final row = rows.first;
+          return [
+            row['status'],
+            row['rejection_reason'],
+            row['pending_issue_code'],
+            row['submitted_at'],
+            row['reviewed_at'],
+            row['is_active'],
+          ].join('|');
+        })
+        .distinct();
+  }
+
   Future<Map<String, dynamic>?> getOwnedBusiness() async {
     final user = _supabase.auth.currentUser;
     if (user == null) {

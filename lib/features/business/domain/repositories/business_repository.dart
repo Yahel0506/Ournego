@@ -30,6 +30,10 @@ abstract class BusinessRepository {
 
   Future<Either<Failure, OwnedBusinessProfile?>> getOwnedBusiness();
 
+  /// Emits a new value whenever the review state of the owner's listing
+  /// changes on the server (null when there is no listing).
+  Stream<String?> watchOwnedBusinessReviewState();
+
   /// Asks for a (new) review of a `rejected` or `withdrawn` listing, moving it
   /// to `pending`. Fails with [BusinessRegistrationValidationFailure] when the
   /// listing is in any other state. Never publishes: only a reviewer approves.

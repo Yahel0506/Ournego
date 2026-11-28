@@ -125,6 +125,15 @@ class BusinessRepositoryImpl implements BusinessRepository {
   }
 
   @override
+  Stream<String?> watchOwnedBusinessReviewState() {
+    return businessDatasource.watchOwnedBusinessReviewState().handleError((
+      Object error,
+    ) {
+      debugPrint('Owned business realtime error: $error');
+    });
+  }
+
+  @override
   Future<Either<Failure, OwnedBusinessProfile?>> getOwnedBusiness() async {
     try {
       final data = await businessDatasource.getOwnedBusiness();

@@ -21,6 +21,7 @@ import 'package:ournego/features/business/domain/usecases/delete_business_phone_
 import 'package:ournego/features/business/domain/usecases/get_addresses_suggestions_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_my_business_confirmation_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_owned_business_usecase.dart';
+import 'package:ournego/features/business/domain/usecases/watch_owned_business_review_state_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_business_panel_metrics_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/insert_business_image_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/register_business_usecase.dart';
@@ -167,6 +168,12 @@ final checkIfOwnerUsecaseProvider = Provider<CheckIfOwnerUsecase>((ref) {
   return CheckIfOwnerUsecase(repository: repository);
 });
 
+final watchOwnedBusinessReviewStateUsecaseProvider =
+    Provider<WatchOwnedBusinessReviewStateUsecase>((ref) {
+      final repository = ref.watch(businessRepositoryProvider);
+      return WatchOwnedBusinessReviewStateUsecase(repository: repository);
+    });
+
 final getOwnedBusinessUsecaseProvider = Provider<GetOwnedBusinessUsecase>((
   ref,
 ) {
@@ -216,6 +223,13 @@ final ownedBusinessProvider = FutureProvider<OwnedBusinessProfile?>((
   final usecase = ref.watch(getOwnedBusinessUsecaseProvider);
   final result = await usecase();
   return result.fold((failure) => throw failure, (business) => business);
+});
+
+/// Realtime review state of the owner's listing. A change means the panel
+/// should refetch [ownedBusinessProvider].
+final ownedBusinessReviewStateProvider = StreamProvider<String?>((ref) {
+  ref.watch(currentUserIdProvider);
+  return ref.watch(watchOwnedBusinessReviewStateUsecaseProvider).call();
 });
 
 final businessPanelMetricsProvider =

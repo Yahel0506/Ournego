@@ -52,6 +52,9 @@ class FakeBusinessRepository implements BusinessRepository {
   }
 
   @override
+  Stream<String?> watchOwnedBusinessReviewState() => const Stream.empty();
+
+  @override
   Future<Either<Failure, OwnedBusinessProfile?>> getOwnedBusiness() async {
     return const Right(null);
   }
