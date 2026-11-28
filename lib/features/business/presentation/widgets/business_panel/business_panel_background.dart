@@ -95,6 +95,16 @@ class BusinessPanelBackground extends StatelessWidget {
               url,
               fit: BoxFit.cover,
               alignment: const Alignment(0.2, 0),
+              // The photo fades in once it has loaded.
+              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                if (wasSynchronouslyLoaded) return child;
+                return AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeOut,
+                  child: child,
+                );
+              },
               errorBuilder: (_, _, _) =>
                   ColoredBox(color: theme.colorScheme.surface),
             ),

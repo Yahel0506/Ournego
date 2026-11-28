@@ -9,6 +9,7 @@ import 'package:ournego/features/business/domain/entities/owned_business_profile
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_header.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_background.dart';
+import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_loading.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_name_row.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_shortcuts.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_stats.dart';
@@ -124,7 +125,9 @@ class _BusinessPanelDashboardWidgetState
                           88 + padding.bottom,
                         ),
                         child: ownedBusinessAsync.when(
-                          loading: () => const BusinessPanelLoadingState(),
+                          // A refresh keeps the content: no flash of skeleton.
+                          skipLoadingOnReload: true,
+                          loading: () => const BusinessPanelSkeleton(),
                           error: (error, stackTrace) => BusinessPanelErrorState(
                             onRetry: () =>
                                 ref.invalidate(ownedBusinessProvider),
@@ -165,36 +168,54 @@ class _BusinessPanelDashboardWidgetState
     // Fetch the public listing ahead so "see as a customer" opens instantly.
     ref.watch(prefetchedBusinessProvider(business.id));
     final status = business.reviewStatus;
+    Widget reveal(int index, Widget child) =>
+        BusinessPanelReveal(index: index, child: child);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BusinessPanelStatusBadge(status: status),
+        reveal(0, BusinessPanelStatusBadge(status: status)),
         const SizedBox(height: 10),
-        BusinessPanelNameRow(businessId: business.id, name: business.name),
+        reveal(
+          1,
+          BusinessPanelNameRow(businessId: business.id, name: business.name),
+        ),
         if (status != BusinessReviewStatus.approved) ...[
           const SizedBox(height: 16),
-          BusinessPanelReviewStatusCard(
-            ownedBusiness: business,
-            onRequestReview: _isSaving ? null : () => _requestReview(business),
+          reveal(
+            2,
+            BusinessPanelReviewStatusCard(
+              ownedBusiness: business,
+              onRequestReview: _isSaving
+                  ? null
+                  : () => _requestReview(business),
+            ),
           ),
         ],
         const SizedBox(height: 18),
-        BusinessPanelStats(businessId: business.id),
+        reveal(3, BusinessPanelStats(businessId: business.id)),
         const SizedBox(height: 18),
-        OurnegoButton.primary(
-          key: const Key('editBusinessButton'),
-          size: OurnegoButtonSize.large,
-          expanded: true,
-          label: 'Editar mi negocio',
-          icon: Icons.edit_outlined,
-          trailingIcon: Icons.chevron_right_rounded,
-          onPressed: () => context.push(BusinessRoutes.edit),
+        reveal(
+          4,
+          OurnegoButton.primary(
+            key: const Key('editBusinessButton'),
+            size: OurnegoButtonSize.large,
+            expanded: true,
+            label: 'Editar mi negocio',
+            icon: Icons.edit_outlined,
+            trailingIcon: Icons.chevron_right_rounded,
+            onPressed: () => context.push(BusinessRoutes.edit),
+          ),
         ),
         const SizedBox(height: 18),
-        BusinessPanelShortcuts(
-          onCatalogTap: () => _comingSoon('Catálogo estará disponible pronto.'),
-          onCenterTap: () =>
-              _comingSoon('Mi centro se habilitará en la siguiente fase.'),
+        reveal(
+          5,
+          BusinessPanelShortcuts(
+            onCatalogTap: () =>
+                _comingSoon('Catálogo estará disponible pronto.'),
+            onCenterTap: () =>
+                _comingSoon('Mi centro se habilitará en la siguiente fase.'),
+          ),
         ),
       ],
     );
