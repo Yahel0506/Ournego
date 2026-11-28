@@ -136,6 +136,19 @@ final getBusinessByIdUsecaseProvider = Provider<GetBusinessByIdUsecase>((ref) {
   return GetBusinessByIdUsecase(repository: repository);
 });
 
+/// A business fetched ahead of time so the map can open its sheet without
+/// waiting for the network (for example from the owner's panel). Read it with
+/// `ref.exists` first: reading it triggers the fetch. Invalidate it when the
+/// business changes.
+final prefetchedBusinessProvider = FutureProvider.family<Business?, String>((
+  ref,
+  businessId,
+) async {
+  final usecase = ref.watch(getBusinessByIdUsecaseProvider);
+  final result = await usecase(businessId);
+  return result.fold((failure) => throw failure, (business) => business);
+});
+
 final businessFavoritesUsecaseProvider = Provider<BusinessFavoritesUsecase>((
   ref,
 ) {

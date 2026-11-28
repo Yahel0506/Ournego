@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/features/business/domain/entities/app_schedule.dart';
+import 'package:ournego/features/map/presentation/providers/map_providers.dart';
 import 'package:ournego/features/business/domain/entities/business_image_data.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
@@ -59,6 +60,7 @@ class _BusinessPanelDashboardWidgetState
       await action();
       if (!mounted) return;
       ref.invalidate(ownedBusinessProvider);
+      ref.invalidate(prefetchedBusinessProvider);
       ref.invalidate(isOwnerProvider);
       final backToReview =
           changesPublicData &&
@@ -396,6 +398,7 @@ class _BusinessPanelDashboardWidgetState
     if (!mounted) return;
     setState(() => _isSaving = false);
     ref.invalidate(ownedBusinessProvider);
+    ref.invalidate(prefetchedBusinessProvider);
     ScaffoldMessenger.of(context).showSnackBar(
       OurnegoSnackbars.info(
         context,
@@ -485,6 +488,8 @@ class _BusinessPanelDashboardWidgetState
   }
 
   Widget _content(OwnedBusinessProfile business) {
+    // Fetch the public listing ahead so "see as a customer" opens instantly.
+    ref.watch(prefetchedBusinessProvider(business.id));
     final status = business.reviewStatus;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Column(

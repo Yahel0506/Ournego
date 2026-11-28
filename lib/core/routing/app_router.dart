@@ -36,6 +36,11 @@ import 'package:ournego/shared/widgets/buttons/buttons.dart';
 
 import '../debugging/presentation/pages/debug_panel_screen.dart';
 
+/// Every map route (plain, listing and deep link) shares one page key, so
+/// moving between them updates the single [MapScreen] instead of building a
+/// second one next to it (it owns GlobalKeys that cannot be duplicated).
+const ValueKey<String> _mapPageKey = ValueKey<String>('mapPage');
+
 GoRouter createAppRouter({
   required bool startOnMap,
   Stream<dynamic>? authStateChanges,
@@ -172,7 +177,7 @@ GoRouter createAppRouter({
                 path: MapRoutes.map,
                 name: 'map',
                 pageBuilder: (context, state) => NoTransitionPage(
-                  key: state.pageKey,
+                  key: _mapPageKey,
                   child: const MapScreen(initialBusinessId: null),
                 ),
               ),
@@ -182,7 +187,7 @@ GoRouter createAppRouter({
                 pageBuilder: (context, state) {
                   final businessId = state.pathParameters['id'];
                   return NoTransitionPage(
-                    key: state.pageKey,
+                    key: _mapPageKey,
                     child: MapScreen(initialBusinessId: businessId),
                   );
                 },
@@ -193,7 +198,7 @@ GoRouter createAppRouter({
                 pageBuilder: (context, state) {
                   final businessId = state.pathParameters['id'];
                   return NoTransitionPage(
-                    key: state.pageKey,
+                    key: _mapPageKey,
                     child: MapScreen(initialBusinessId: businessId),
                   );
                 },

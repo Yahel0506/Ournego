@@ -40,14 +40,23 @@ class BusinessPanelNameRow extends StatelessWidget {
             icon: Icons.visibility_outlined,
             label: 'Ver como cliente',
             color: color,
-            // `go` switches the navbar to the map tab; `push` would stack the
-            // listing on top of this tab.
-            onTap: () => context.go(businessDetailsRoute(businessId)),
+            onTap: () => _showAsCustomer(context, businessId),
           ),
         ),
       ],
     );
   }
+}
+
+/// Switches to the map tab and, once it is on screen, opens the listing there.
+/// Going straight to the listing route would open the sheet while the map is
+/// still hidden by the tab switch, and it never shows up.
+void _showAsCustomer(BuildContext context, String businessId) {
+  final router = GoRouter.of(context);
+  router.go(MapRoutes.map);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    router.go(businessDetailsRoute(businessId));
+  });
 }
 
 class _IconAction extends StatelessWidget {

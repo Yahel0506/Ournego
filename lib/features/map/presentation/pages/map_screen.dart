@@ -7,6 +7,7 @@ import 'package:flutter_map_animations/flutter_map_animations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:ournego/core/failures.dart';
 import 'package:ournego/core/location/app_position.dart';
 import 'package:ournego/core/location/location_access_status.dart';
@@ -370,7 +371,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
       floatingSheetController: _floatingSheetController,
       sessionStorage: MapSessionStorage(),
       initialBusinessId: widget.initialBusinessId,
-      getBusinessById: (businessId) {
+      getBusinessById: (businessId) async {
+        // Already fetched (e.g. by the owner's panel): open it right away.
+        final prefetched = prefetchedBusinessProvider(businessId);
+        if (ref.exists(prefetched)) {
+          final state = ref.read(prefetched);
+          if (state.hasValue) return Right(state.value);
+        }
         final usecase = ref.read(getBusinessByIdUsecaseProvider);
         return usecase(businessId);
       },
