@@ -425,25 +425,44 @@ class _BusinessPanelDashboardWidgetState
     return Scaffold(
       body: Stack(
         children: [
-          BusinessPanelBackground(photoUrl: ownedBusiness?.images.firstOrNull),
+          // Backdrop and content scroll as one surface.
           Positioned.fill(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                24,
-                headerTop + 150,
-                24,
-                88 + padding.bottom,
-              ),
-              child: ownedBusinessAsync.when(
-                loading: () => const BusinessPanelLoadingState(),
-                error: (error, stackTrace) => BusinessPanelErrorState(
-                  onRetry: () => ref.invalidate(ownedBusinessProvider),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: BusinessPanelBackground(
+                          photoUrl: ownedBusiness?.images.firstOrNull,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          headerTop + 150,
+                          24,
+                          88 + padding.bottom,
+                        ),
+                        child: ownedBusinessAsync.when(
+                          loading: () => const BusinessPanelLoadingState(),
+                          error: (error, stackTrace) => BusinessPanelErrorState(
+                            onRetry: () =>
+                                ref.invalidate(ownedBusinessProvider),
+                          ),
+                          data: (business) {
+                            if (business == null) {
+                              return const BusinessPanelEmptyState();
+                            }
+                            return _content(business);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                data: (business) {
-                  if (business == null) return const BusinessPanelEmptyState();
-                  return _content(business);
-                },
               ),
             ),
           ),

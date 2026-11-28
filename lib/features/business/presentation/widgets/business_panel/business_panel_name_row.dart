@@ -40,7 +40,9 @@ class BusinessPanelNameRow extends StatelessWidget {
             icon: Icons.visibility_outlined,
             label: 'Ver como cliente',
             color: color,
-            onTap: () => context.push(businessDetailsRoute(businessId)),
+            // `go` switches the navbar to the map tab; `push` would stack the
+            // listing on top of this tab.
+            onTap: () => context.go(businessDetailsRoute(businessId)),
           ),
         ),
       ],
