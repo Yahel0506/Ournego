@@ -67,3 +67,7 @@ names and URLs; they are still served and removed through the URL. See
 ## Community verification mark (OUR-167)
 
 `BusinessVerifiedMark`, `BusinessNewLabel` and `BusinessVerificationProgressCard` render the server-decided mark, the "Nuevo" label (published < 14 days ago and unverified) and the owner's aggregate progress. Rule and decisions: `docs/development/plans/our-167-169-community-verification.md`.
+
+## Hidden listings and appeals (OUR-168)
+
+The owner panel shows the `under_review` state with the reasons of the reports and a "Pedir revisión" button (`appeal_business_review`, one per hidden situation). Open reports that do not hide are shown as counts by reason (`BusinessOpenReportsNotice`).

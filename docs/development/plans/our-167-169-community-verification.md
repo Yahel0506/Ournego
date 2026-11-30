@@ -38,3 +38,33 @@ Migration: `docs/sql/2026-11-30_business_verification.sql`. Test (rolls back):
   verified), `BusinessVerificationProgressCard` in the owner panel
   ("3 de 5 confirmaciones · faltan 4 días"). The mark shows in the sheet header
   and the owner panel; map markers do not show it.
+
+## OUR-168 - Resolve reports, appeals and listings under review
+
+Migration: `docs/sql/2026-11-30_business_report_moderation.sql`. Test (rolls
+back): `docs/sql/tests/2026-11-30_business_report_moderation_test.sql`.
+
+- `list_report_cases()` (reviewers only) returns hidden listings (`under_review`)
+  and approved listings with open reports that do not hide, grouped by business
+  with reasons, notes and the number of distinct reporters. Appealed cases come
+  first.
+- `resolve_business_reports(business, decision, reason)` (reviewers only, never
+  on their own business). `dismiss`: an `under_review` listing returns to
+  `approved`, its open reports become `dismissed` and the trust rule is
+  re-evaluated (history is kept; `published_at` is untouched). `uphold`: the
+  listing is `withdrawn` with a mandatory reason stored in
+  `businesses.rejection_reason` (the owner sees it) and the reports become
+  `upheld`. Both fill `resolved_at` / `resolved_by`. Status changes are logged by
+  the existing trigger; a dismissal that does not change status logs
+  `reports_dismissed`.
+- Appeals: `appeal_business_review(business)` (owner, only while `under_review`)
+  sets `appeal_requested_at` once per hidden situation (the trigger
+  `zz_businesses_reset_appeal` clears it when the listing leaves `under_review`)
+  and logs `appeal`. The case jumps to the front of the queue with a visible mark.
+- `get_business_open_report_summary(business)` (owner) gives open reports per
+  reason; the panel shows them as counts (no identities, no notes). A reviewer
+  corrects or removes a listing through "Confirmar y retirar"; the owner corrects
+  the data after reading the notice.
+- Client: "Reportes" tab (replaces the old "En revisión" tab) with
+  `ReportCaseCard` and `runReportCaseResolution`; owner panel shows the hidden
+  state, the reasons, "Pedir revisión" and, once asked, the appeal status.

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/core/theme/tokens/ournego_color_tokens.dart';
 import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
+import 'package:ournego/features/business/domain/entities/business_report_reason.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
+import 'package:ournego/features/business/presentation/widgets/business_report_dialog_widget.dart';
 import 'package:ournego/features/business/domain/entities/business_pending_reason.dart';
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/shared/widgets/buttons/buttons.dart';
@@ -17,6 +19,8 @@ class BusinessPanelReviewStatusCard extends StatelessWidget {
     super.key,
     required this.ownedBusiness,
     required this.onRequestReview,
+    this.onAppeal,
+    this.reportReasons = const [],
   });
 
   final OwnedBusinessProfile ownedBusiness;
@@ -24,6 +28,13 @@ class BusinessPanelReviewStatusCard extends StatelessWidget {
   /// Called when the owner taps "Enviar a revisión". Null disables the button
   /// (for example while another change is saving).
   final VoidCallback? onRequestReview;
+
+  /// Called when the owner taps "Pedir revisión" on a hidden listing. Null
+  /// disables the button.
+  final VoidCallback? onAppeal;
+
+  /// Reasons of the open reports that hid the listing (counts are not shown).
+  final List<BusinessReportReason> reportReasons;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +96,34 @@ class BusinessPanelReviewStatusCard extends StatelessWidget {
                 key: const Key('reviewStatusDate'),
                 style: const TextStyle(fontSize: 12),
               ),
+            ],
+            if (status == BusinessReviewStatus.underReview &&
+                reportReasons.isNotEmpty) ...[
+              const SizedBox(height: OurnegoSpacingTokens.xs),
+              Text(
+                'Motivo: ${reportReasons.map((r) => r.label).join(', ')}',
+                key: const Key('reviewReportReasons'),
+                style: OurnegoTextStyles.bodyCompact,
+              ),
+            ],
+            if (status == BusinessReviewStatus.underReview) ...[
+              const SizedBox(height: OurnegoSpacingTokens.sm),
+              if (ownedBusiness.appealRequestedAt != null)
+                Text(
+                  'Pediste revisión el '
+                  '${formatReviewDate(ownedBusiness.appealRequestedAt!)}. '
+                  'Tu caso está al frente de la cola.',
+                  key: const Key('appealRequestedMessage'),
+                  style: OurnegoTextStyles.bodyCompact,
+                )
+              else
+                OurnegoButton.primary(
+                  key: const Key('appealReviewButton'),
+                  size: OurnegoButtonSize.compact,
+                  label: 'Pedir revisión',
+                  icon: Icons.fact_check_outlined,
+                  onPressed: onAppeal,
+                ),
             ],
             if (status.canRequestReview) ...[
               const SizedBox(height: OurnegoSpacingTokens.sm),
@@ -150,7 +189,9 @@ class BusinessPanelReviewStatusCard extends StatelessWidget {
           icon: Icons.visibility_off_outlined,
           color: OurnegoColorTokens.warning,
           title: 'En revisión',
-          message: 'Tu negocio está oculto mientras se resuelven los reportes.',
+          message:
+              'Recibió reportes de la comunidad y está oculto mientras el '
+              'equipo los revisa. Puedes pedir que lo revisen.',
         );
       case BusinessReviewStatus.rejected:
         return const _StatusCopy(

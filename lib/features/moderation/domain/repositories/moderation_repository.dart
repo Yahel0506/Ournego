@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:ournego/core/failures.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
 import 'package:ournego/features/moderation/domain/entities/review_decision.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
 import 'package:ournego/features/moderation/domain/entities/review_listing.dart';
 import 'package:ournego/features/moderation/domain/entities/review_log_entry.dart';
 
@@ -28,6 +29,17 @@ abstract class ModerationRepository {
   Future<Either<Failure, void>> decide({
     required String businessId,
     required ReviewDecision decision,
+    String? reason,
+  });
+
+  /// Listings that need a decision because of reports, appeals first.
+  Future<Either<Failure, List<ReportCase>>> getReportCases();
+
+  /// Resolves the open reports of [businessId]. [reason] is required to uphold.
+  /// Fails like [decide].
+  Future<Either<Failure, void>> resolveReportCase({
+    required String businessId,
+    required ReportCaseDecision decision,
     String? reason,
   });
 }

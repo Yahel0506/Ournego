@@ -20,4 +20,24 @@ class BusinessTrustSupabaseDatasource {
       Map<String, dynamic>.from(response as Map),
     );
   }
+
+  Future<void> appealReview({required String businessId}) async {
+    await _supabase.rpc(
+      'appeal_business_review',
+      params: {'p_business_id': businessId},
+    );
+  }
+
+  Future<Map<String, int>> getOpenReportSummary({
+    required String businessId,
+  }) async {
+    final response = await _supabase.rpc(
+      'get_business_open_report_summary',
+      params: {'p_business_id': businessId},
+    );
+    return {
+      for (final entry in Map<String, dynamic>.from(response as Map).entries)
+        entry.key: (entry.value as num).toInt(),
+    };
+  }
 }

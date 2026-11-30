@@ -4,14 +4,17 @@ import 'package:ournego/features/auth/presentation/providers/auth_providers.dart
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
 import 'package:ournego/features/moderation/data/datasources/supabase_moderation_datasource.dart';
 import 'package:ournego/features/moderation/data/repositories/moderation_repository_impl.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
 import 'package:ournego/features/moderation/domain/entities/review_listing.dart';
 import 'package:ournego/features/moderation/domain/entities/review_log_entry.dart';
 import 'package:ournego/features/moderation/domain/repositories/moderation_repository.dart';
 import 'package:ournego/features/moderation/domain/usecases/check_is_reviewer_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/check_listing_before_approval_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/decide_business_review_usecase.dart';
+import 'package:ournego/features/moderation/domain/usecases/get_report_cases_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/get_review_listings_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/get_review_log_usecase.dart';
+import 'package:ournego/features/moderation/domain/usecases/resolve_report_case_usecase.dart';
 
 // |---------------------------------| \\
 // |------- LAYER 1: DATASOURCES ---| \\
@@ -68,6 +71,20 @@ final decideBusinessReviewUsecaseProvider =
       );
     });
 
+final getReportCasesUsecaseProvider = Provider<GetReportCasesUsecase>((ref) {
+  return GetReportCasesUsecase(
+    repository: ref.watch(moderationRepositoryProvider),
+  );
+});
+
+final resolveReportCaseUsecaseProvider = Provider<ResolveReportCaseUsecase>((
+  ref,
+) {
+  return ResolveReportCaseUsecase(
+    repository: ref.watch(moderationRepositoryProvider),
+  );
+});
+
 // |---------------------------------| \\
 // |------- LAYER 4: STATE ----------| \\
 // |---------------------------------| \\
@@ -103,3 +120,11 @@ final reviewLogProvider = FutureProvider.autoDispose
       );
       return result.fold((failure) => throw failure, (entries) => entries);
     });
+
+/// Cases that need a decision because of reports, appeals first.
+final reportCasesProvider = FutureProvider.autoDispose<List<ReportCase>>((
+  ref,
+) async {
+  final result = await ref.watch(getReportCasesUsecaseProvider)();
+  return result.fold((failure) => throw failure, (cases) => cases);
+});

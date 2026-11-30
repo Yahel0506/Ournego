@@ -33,6 +33,9 @@ class OwnedBusinessProfile {
   /// Set while the listing carries the community verified mark.
   final DateTime? verifiedAt;
 
+  /// When the owner asked to review a hidden listing; null if not asked.
+  final DateTime? appealRequestedAt;
+
   const OwnedBusinessProfile({
     required this.id,
     required this.name,
@@ -51,5 +54,6 @@ class OwnedBusinessProfile {
     this.reviewedAt,
     this.publishedAt,
     this.verifiedAt,
+    this.appealRequestedAt,
   });
 }

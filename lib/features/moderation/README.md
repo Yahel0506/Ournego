@@ -39,3 +39,7 @@ Manage the allow-list through the dashboard or service role:
 ```sql
 insert into public.reviewers (user_id) values ('<auth.users id>');
 ```
+
+## Reports tab (OUR-168)
+
+The "Reportes" tab lists hidden listings and approved listings with open reports (`list_report_cases`). A reviewer dismisses or upholds them with `resolve_business_reports`; appealed cases come first. See `docs/development/plans/our-167-169-community-verification.md`.
