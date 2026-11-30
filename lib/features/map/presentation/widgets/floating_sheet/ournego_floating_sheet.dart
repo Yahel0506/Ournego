@@ -881,7 +881,12 @@ class _OurnegoFloatingSheetState extends State<OurnegoFloatingSheet>
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: SheetHeader(name: business.name, isExpanded: isExpanded),
+            child: SheetHeader(
+              name: business.name,
+              isExpanded: isExpanded,
+              publishedAt: business.publishedAt,
+              verifiedAt: business.verifiedAt,
+            ),
           ),
           const SizedBox(height: 12),
           Expanded(

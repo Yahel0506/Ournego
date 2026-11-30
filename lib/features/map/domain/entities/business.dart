@@ -14,6 +14,8 @@ class Business {
   final List<String> images;
   final int visitCount;
   final List<BusinessHours> hours;
+  final DateTime? publishedAt;
+  final DateTime? verifiedAt;
 
   Business({
     required this.id,
@@ -28,5 +30,7 @@ class Business {
     required this.images,
     required this.visitCount,
     required this.hours,
+    this.publishedAt,
+    this.verifiedAt,
   });
 }

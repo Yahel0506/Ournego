@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/core/routing/route_names.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_card.dart';
+import 'package:ournego/features/business/presentation/widgets/business_trust_marks_widget.dart';
 
 /// Business name (one line, marquee when it does not fit) with the share and
 /// "see as a customer" icons on the right.
@@ -14,10 +15,12 @@ class BusinessPanelNameRow extends StatelessWidget {
     super.key,
     required this.businessId,
     required this.name,
+    this.verified = false,
   });
 
   final String businessId;
   final String name;
+  final bool verified;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +28,7 @@ class BusinessPanelNameRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: BusinessPanelNameMarquee(name: name)),
+        if (verified) const BusinessVerifiedMark(),
         _IconAction(
           icon: Icons.ios_share_rounded,
           label: 'Compartir',

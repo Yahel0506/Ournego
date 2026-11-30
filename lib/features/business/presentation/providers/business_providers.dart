@@ -6,19 +6,24 @@ import 'package:ournego/core/failures.dart';
 import 'package:ournego/features/business/data/datasources/business_confirmation_supabase_datasource.dart';
 import 'package:ournego/features/business/data/datasources/business_report_supabase_datasource.dart';
 import 'package:ournego/features/business/data/datasources/business_supabase_datasource.dart';
+import 'package:ournego/features/business/data/datasources/business_trust_supabase_datasource.dart';
 import 'package:ournego/features/business/data/repositories/business_confirmation_repository_impl.dart';
 import 'package:ournego/features/business/data/repositories/business_report_repository_impl.dart';
 import 'package:ournego/features/business/data/repositories/business_repository_impl.dart';
+import 'package:ournego/features/business/data/repositories/business_trust_repository_impl.dart';
 import 'package:ournego/features/business/domain/entities/business_confirmation_answer.dart';
+import 'package:ournego/features/business/domain/entities/business_verification_progress.dart';
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/features/business/domain/entities/business_panel_metrics.dart';
 import 'package:ournego/features/business/domain/repositories/business_confirmation_repository.dart';
 import 'package:ournego/features/business/domain/repositories/business_report_repository.dart';
 import 'package:ournego/features/business/domain/repositories/business_repository.dart';
+import 'package:ournego/features/business/domain/repositories/business_trust_repository.dart';
 import 'package:ournego/features/business/domain/usecases/check_if_owner_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/delete_business_image_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/delete_business_phone_number_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_addresses_suggestions_usecase.dart';
+import 'package:ournego/features/business/domain/usecases/get_business_verification_progress_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_my_business_confirmation_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_owned_business_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/reorder_business_images_usecase.dart';
@@ -49,6 +54,11 @@ final businessConfirmationDatasourceProvider =
       (ref) => BusinessConfirmationSupabaseDatasource(),
     );
 
+final businessTrustDatasourceProvider =
+    Provider<BusinessTrustSupabaseDatasource>(
+      (ref) => BusinessTrustSupabaseDatasource(),
+    );
+
 final businessReportDatasourceProvider =
     Provider<BusinessReportSupabaseDatasource>(
       (ref) => BusinessReportSupabaseDatasource(),
@@ -72,6 +82,13 @@ final businessConfirmationRepositoryProvider =
       final datasource = ref.watch(businessConfirmationDatasourceProvider);
       return BusinessConfirmationRepositoryImpl(datasource: datasource);
     });
+
+final businessTrustRepositoryProvider = Provider<BusinessTrustRepository>((
+  ref,
+) {
+  final datasource = ref.watch(businessTrustDatasourceProvider);
+  return BusinessTrustRepositoryImpl(datasource: datasource);
+});
 
 final businessReportRepositoryProvider = Provider<BusinessReportRepository>((
   ref,
@@ -206,6 +223,12 @@ final submitBusinessConfirmationUsecaseProvider =
       return SubmitBusinessConfirmationUsecase(repository: repository);
     });
 
+final getBusinessVerificationProgressUsecaseProvider =
+    Provider<GetBusinessVerificationProgressUsecase>((ref) {
+      final repository = ref.watch(businessTrustRepositoryProvider);
+      return GetBusinessVerificationProgressUsecase(repository: repository);
+    });
+
 final submitBusinessReportUsecaseProvider =
     Provider<SubmitBusinessReportUsecase>((ref) {
       final repository = ref.watch(businessReportRepositoryProvider);
@@ -254,6 +277,20 @@ final businessPanelMetricsProvider =
         ),
         (metrics) => metrics,
       );
+    });
+
+/// Aggregate verification progress of an owned listing. Refreshed whenever the
+/// owned listing is refetched (its review state changes in realtime).
+final businessVerificationProgressProvider =
+    FutureProvider.family<BusinessVerificationProgress, String>((
+      ref,
+      businessId,
+    ) async {
+      ref.watch(ownedBusinessProvider);
+      final result = await ref.read(
+        getBusinessVerificationProgressUsecaseProvider,
+      )(businessId: businessId);
+      return result.fold((failure) => throw failure, (progress) => progress);
     });
 
 /// The signed-in user's answer to "¿Conoces este negocio?" for one business.
