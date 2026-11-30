@@ -106,6 +106,24 @@ class SupabaseModerationDatasource {
         .toList(growable: false);
   }
 
+  /// Calls `resolve_abuse_flag`; the server checks the reviewer.
+  Future<void> resolveAbuseFlag({
+    required int flagId,
+    required bool release,
+  }) async {
+    try {
+      await _supabase.rpc(
+        'resolve_abuse_flag',
+        params: {'p_flag_id': flagId, 'p_release': release},
+      );
+    } on PostgrestException catch (e) {
+      final code = (e.code ?? '').toLowerCase();
+      if (code == '42501') throw ModerationNotAuthorizedException();
+      if (code == 'p0001') throw ModerationStaleException();
+      rethrow;
+    }
+  }
+
   /// Calls `resolve_business_reports`; the server checks the reviewer, the own
   /// business rule and the reason.
   Future<void> resolveReportCase({

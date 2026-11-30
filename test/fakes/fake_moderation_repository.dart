@@ -53,6 +53,8 @@ ReportCase fakeReportCase(
   bool appeal = false,
   bool own = false,
   int reporters = 3,
+  List<AbuseFlag> flags = const [],
+  bool withReports = true,
 }) {
   return ReportCase(
     businessId: id,
@@ -62,13 +64,16 @@ ReportCase fakeReportCase(
     appealRequestedAt: appeal ? DateTime(2026, 11, 30) : null,
     isOwnBusiness: own,
     reporters: reporters,
-    reasons: const [
-      ReportCaseReason(
-        reason: BusinessReportReason.noExists,
-        count: 3,
-        notes: ['No lo encuentro'],
-      ),
-    ],
+    flags: flags,
+    reasons: !withReports
+        ? const []
+        : const [
+            ReportCaseReason(
+              reason: BusinessReportReason.noExists,
+              count: 3,
+              notes: ['No lo encuentro'],
+            ),
+          ],
   );
 }
 
@@ -78,6 +83,13 @@ class ResolveCall {
   final String businessId;
   final ReportCaseDecision decision;
   final String? reason;
+}
+
+class FlagCall {
+  FlagCall(this.flagId, this.release);
+
+  final int flagId;
+  final bool release;
 }
 
 class DecisionCall {
@@ -110,6 +122,7 @@ class FakeModerationRepository implements ModerationRepository {
   final List<ReviewListing> underReview;
   final List<ReportCase> reportCases;
   final List<ResolveCall> resolveCalls = [];
+  final List<FlagCall> flagCalls = [];
   List<ReviewLogEntry> log;
   Failure? decideFailure;
   final List<DecisionCall> calls = [];
@@ -191,6 +204,16 @@ class FakeModerationRepository implements ModerationRepository {
     final failure = decideFailure;
     if (failure != null) return Left(failure);
     reportCases.removeWhere((c) => c.businessId == businessId);
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, void>> resolveAbuseFlag({
+    required int flagId,
+    required bool release,
+  }) async {
+    flagCalls.add(FlagCall(flagId, release));
+    reportCases.removeWhere((c) => c.flags.any((f) => f.id == flagId));
     return const Right(null);
   }
 }

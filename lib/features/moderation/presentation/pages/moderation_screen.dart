@@ -19,6 +19,7 @@ import 'package:ournego/shared/widgets/buttons/buttons.dart';
 import 'package:ournego/shared/widgets/container_transform/show_ournego_window.dart';
 import 'package:ournego/shared/widgets/ournego_content_container.dart';
 import 'package:ournego/shared/widgets/ournego_page_layout.dart';
+import 'package:ournego/shared/widgets/ournego_snackbars.dart';
 
 /// Moderation queue for authorized staff: pending requests to approve or
 /// reject, and published listings that can be withdrawn.
@@ -52,6 +53,27 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
       ref.invalidate(reviewListingsProvider(BusinessReviewStatus.approved));
       ref.invalidate(reportCasesProvider);
     }
+  }
+
+  Future<void> _resolveFlag(ReportCase reportCase, bool release) async {
+    if (_isSaving || reportCase.flags.isEmpty) return;
+    setState(() => _isSaving = true);
+    final result = await ref.read(resolveAbuseFlagUsecaseProvider)(
+      flagId: reportCase.flags.first.id,
+      release: release,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      OurnegoSnackbars.info(
+        context,
+        result.fold(
+          reviewFailureMessage,
+          (_) => release ? 'Pausa liberada.' : 'Pausa mantenida.',
+        ),
+      ),
+    );
+    ref.invalidate(reportCasesProvider);
   }
 
   Future<void> _resolveCase(
@@ -141,6 +163,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
                   onTab: (tab) => setState(() => _tab = tab),
                   onDecision: _decide,
                   onCaseDecision: _resolveCase,
+                  onCaseFlag: _resolveFlag,
                   onHistory: (listing) => showOurnegoDialog<void>(
                     context: context,
                     builder: (_) =>
@@ -170,6 +193,7 @@ class _Queue extends ConsumerWidget {
     required this.onTab,
     required this.onDecision,
     required this.onCaseDecision,
+    required this.onCaseFlag,
     required this.onHistory,
     required this.onCaseHistory,
   });
@@ -179,6 +203,7 @@ class _Queue extends ConsumerWidget {
   final ValueChanged<BusinessReviewStatus> onTab;
   final void Function(ReviewListing, ReviewDecision) onDecision;
   final void Function(ReportCase, ReportCaseDecision) onCaseDecision;
+  final void Function(ReportCase, bool) onCaseFlag;
   final ValueChanged<ReviewListing> onHistory;
   final ValueChanged<ReportCase> onCaseHistory;
 
@@ -222,6 +247,7 @@ class _Queue extends ConsumerWidget {
               ? _ReportCases(
                   isSaving: isSaving,
                   onDecision: onCaseDecision,
+                  onFlag: onCaseFlag,
                   onHistory: onCaseHistory,
                 )
               : listings.when(
@@ -286,11 +312,13 @@ class _ReportCases extends ConsumerWidget {
   const _ReportCases({
     required this.isSaving,
     required this.onDecision,
+    required this.onFlag,
     required this.onHistory,
   });
 
   final bool isSaving;
   final void Function(ReportCase, ReportCaseDecision) onDecision;
+  final void Function(ReportCase, bool) onFlag;
   final ValueChanged<ReportCase> onHistory;
 
   @override
@@ -321,6 +349,7 @@ class _ReportCases extends ConsumerWidget {
               onDismiss: () =>
                   onDecision(reportCase, ReportCaseDecision.dismiss),
               onUphold: () => onDecision(reportCase, ReportCaseDecision.uphold),
+              onFlag: (release) => onFlag(reportCase, release),
               onHistory: () => onHistory(reportCase),
             );
           },

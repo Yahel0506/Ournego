@@ -121,6 +121,47 @@ void main() {
     expect(repo.resolveCalls.single.reason, 'Reporte confirmado');
   });
 
+  testWidgets('an abuse flag lets moderation release or keep the pause', (
+    tester,
+  ) async {
+    final repo = FakeModerationRepository(
+      reportCases: [
+        fakeReportCase(
+          'a',
+          status: BusinessReviewStatus.approved,
+          withReports: false,
+          flags: const [AbuseFlag(id: 7, signal: 'burst')],
+        ),
+        fakeReportCase(
+          'b',
+          status: BusinessReviewStatus.approved,
+          withReports: false,
+          flags: const [AbuseFlag(id: 8, signal: 'owner_group')],
+        ),
+      ],
+    );
+    await pump(tester, repo);
+
+    await tester.tap(find.byKey(const Key('moderationTabUnderReview')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('muchas confirmaciones en pocos minutos'),
+      findsOneWidget,
+    );
+    // Only the flag actions: nothing to dismiss or uphold.
+    expect(find.byKey(const Key('reportCaseDismissButton')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('reportCaseReleaseButton')).first);
+    await tester.pumpAndSettle();
+    expect(repo.flagCalls.single.flagId, 7);
+    expect(repo.flagCalls.single.release, isTrue);
+
+    await tester.tap(find.byKey(const Key('reportCaseKeepButton')));
+    await tester.pumpAndSettle();
+    expect(repo.flagCalls.last.flagId, 8);
+    expect(repo.flagCalls.last.release, isFalse);
+  });
+
   testWidgets('a reviewer cannot resolve the reports of their own business', (
     tester,
   ) async {

@@ -43,3 +43,7 @@ insert into public.reviewers (user_id) values ('<auth.users id>');
 ## Reports tab (OUR-168)
 
 The "Reportes" tab lists hidden listings and approved listings with open reports (`list_report_cases`). A reviewer dismisses or upholds them with `resolve_business_reports`; appealed cases come first. See `docs/development/plans/our-167-169-community-verification.md`.
+
+## Abuse flags and metrics (OUR-169)
+
+Open `business_abuse_flags` (possible vote rings) appear in the "Reportes" tab; a reviewer releases or keeps the verification pause with `resolve_abuse_flag`. Reviewers read the plan's metrics with `select public.get_trust_metrics();`. Thresholds live in `private.trust_settings`.

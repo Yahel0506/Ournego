@@ -115,4 +115,39 @@ void main() {
       'Publicada automáticamente',
     );
   });
+
+  test('describes the trust rows written by the system and reviewers', () {
+    ReviewLogEntry row(String reason, ReviewActorRole role) => ReviewLogEntry(
+      id: 1,
+      from: BusinessReviewStatus.approved,
+      to: BusinessReviewStatus.approved,
+      actorRole: role,
+      actorId: null,
+      reason: reason,
+      createdAt: DateTime(2026, 11, 3, 9, 5),
+    );
+    expect(
+      reviewLogEntryLabel(row('verified', ReviewActorRole.system)),
+      'Palomita otorgada por la comunidad',
+    );
+    expect(
+      reviewLogEntryLabel(row('verification_paused', ReviewActorRole.system)),
+      'Verificación pausada por posible abuso',
+    );
+    expect(
+      reviewLogEntryLabel(row('pause_released', ReviewActorRole.reviewer)),
+      'Pausa de verificación liberada',
+    );
+    // A code is never shown as if it were a typed reason.
+    expect(
+      reviewLogEntryDetail(row('verified', ReviewActorRole.system)),
+      isNull,
+    );
+    expect(
+      reviewLogEntryDetail(
+        row('Negocio inexistente', ReviewActorRole.reviewer),
+      ),
+      'Negocio inexistente',
+    );
+  });
 }

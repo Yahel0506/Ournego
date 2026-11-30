@@ -92,6 +92,23 @@ class ModerationRepositoryImpl implements ModerationRepository {
   }
 
   @override
+  Future<Either<Failure, void>> resolveAbuseFlag({
+    required int flagId,
+    required bool release,
+  }) async {
+    try {
+      await datasource.resolveAbuseFlag(flagId: flagId, release: release);
+      return const Right(null);
+    } on ModerationNotAuthorizedException {
+      return Left(ModerationNotAuthorizedFailure());
+    } on ModerationStaleException {
+      return Left(ModerationStaleFailure());
+    } catch (e) {
+      return Left(_readFailure(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> resolveReportCase({
     required String businessId,
     required ReportCaseDecision decision,
@@ -124,6 +141,13 @@ class ModerationRepositoryImpl implements ModerationRepository {
       appealRequestedAt: _parseDate(row['appeal_requested_at']),
       isOwnBusiness: row['own_business'] as bool? ?? false,
       reporters: (row['reporters'] as num?)?.toInt() ?? 0,
+      flags: [
+        for (final raw in row['flags'] as List<dynamic>? ?? const [])
+          AbuseFlag(
+            id: ((raw as Map)['id'] as num?)?.toInt() ?? 0,
+            signal: raw['signal'] as String? ?? '',
+          ),
+      ],
       reasons: [
         for (final raw in row['reasons'] as List<dynamic>? ?? const [])
           ReportCaseReason(
