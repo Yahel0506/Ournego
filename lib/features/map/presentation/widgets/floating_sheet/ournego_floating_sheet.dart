@@ -1355,16 +1355,6 @@ class _SheetControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        OurnegoIconButton(
-          tone: OurnegoButtonTone.tonal,
-          outlined: true,
-          size: OurnegoIconButtonSize.s32,
-          radius: OurnegoRadiusTokens.lg,
-          icon: Icons.share_rounded,
-          semanticLabel: 'Compartir',
-          onPressed: onShare,
-        ),
-        gap,
         OurnegoIconButton.toggle(
           outlined: true,
           radius: OurnegoRadiusTokens.lg,
@@ -1388,10 +1378,11 @@ class _SheetControls extends StatelessWidget {
           onPressed: onMinimize,
         ),
         gap,
-        // Hidden for guests and for the owner; adds its own trailing gap.
+        // Share and, for signed-in visitors, report; adds its own trailing gap.
         BusinessReportMenuButtonWidget(
           businessId: businessId,
           ownerId: ownerId,
+          onShare: onShare,
         ),
         OurnegoIconButton(
           tone: OurnegoButtonTone.tonal,

@@ -17,6 +17,7 @@ void main() {
     FakeBusinessReportRepository repository, {
     String? userId = 'user-1',
     String ownerId = 'owner-1',
+    VoidCallback? onShare,
   }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
@@ -34,6 +35,7 @@ void main() {
               child: BusinessReportMenuButtonWidget(
                 businessId: 'b1',
                 ownerId: ownerId,
+                onShare: onShare ?? () {},
               ),
             ),
           ),
@@ -50,12 +52,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('is hidden for the owner and for guests', (tester) async {
-    await pump(tester, FakeBusinessReportRepository(), userId: 'owner-1');
-    expect(find.byKey(const ValueKey('businessMoreButton')), findsNothing);
+  testWidgets('the owner and guests only get "Compartir"', (tester) async {
+    for (final userId in ['owner-1', null]) {
+      await pump(tester, FakeBusinessReportRepository(), userId: userId);
+      await tester.tap(find.byKey(const ValueKey('businessMoreButton')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('businessShareMenuEntry')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('businessReportMenuEntry')),
+        findsNothing,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+    }
+  });
 
-    await pump(tester, FakeBusinessReportRepository(), userId: null);
-    expect(find.byKey(const ValueKey('businessMoreButton')), findsNothing);
+  testWidgets('"Compartir" runs the share action', (tester) async {
+    var shared = 0;
+    await pump(tester, FakeBusinessReportRepository(), onShare: () => shared++);
+    await tester.tap(find.byKey(const ValueKey('businessMoreButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('businessShareMenuEntry')));
+    await tester.pumpAndSettle();
+    expect(shared, 1);
+    expect(find.text('Reportar negocio'), findsNothing);
   });
 
   testWidgets('the menu leads to the dialog with the six reasons', (

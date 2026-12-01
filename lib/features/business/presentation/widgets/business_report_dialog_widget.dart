@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ournego/core/failures.dart';
 import 'package:ournego/core/ournego_text_styles.dart';
-import 'package:ournego/core/theme/tokens/ournego_radius_tokens.dart';
 import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
 import 'package:ournego/features/business/domain/entities/business_report_reason.dart';
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
 import 'package:ournego/shared/widgets/container_transform/show_ournego_window.dart';
 import 'package:ournego/shared/widgets/ournego_alert_dialog.dart';
+import 'package:ournego/shared/widgets/ournego_brick_group.dart';
 import 'package:ournego/shared/widgets/ournego_form_dialog.dart';
 
 /// Spanish labels of the report reasons, in the order they are offered.
@@ -115,28 +115,22 @@ class _BusinessReportDialogWidgetState
         children: [
           Text('¿Qué pasa con este negocio?', style: OurnegoTextStyles.body),
           const SizedBox(height: OurnegoSpacingTokens.xs),
-          for (final option in BusinessReportReason.values)
-            ListTile(
-              key: ValueKey('businessReportReason_${option.wire}'),
-              dense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: OurnegoSpacingTokens.xs,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(OurnegoRadiusTokens.lg),
-              ),
-              selected: option == reason,
-              title: Text(option.label),
-              trailing: option == reason
-                  ? Icon(Icons.check_rounded, color: colorScheme.primary)
-                  : null,
-              onTap: _saving
-                  ? null
-                  : () => setState(() {
-                      _reason = option;
-                      _error = null;
-                    }),
-            ),
+          OurnegoBrickGroup(
+            bricks: [
+              for (final option in BusinessReportReason.values)
+                OurnegoBrick(
+                  key: ValueKey('businessReportReason_${option.wire}'),
+                  label: option.label,
+                  selected: option == reason,
+                  onTap: _saving
+                      ? null
+                      : () => setState(() {
+                          _reason = option;
+                          _error = null;
+                        }),
+                ),
+            ],
+          ),
           const SizedBox(height: OurnegoSpacingTokens.sm),
           TextField(
             key: const ValueKey('businessReportNoteField'),
