@@ -27,6 +27,12 @@ class OwnedBusinessProfile {
   /// When a reviewer last decided on the listing.
   final DateTime? reviewedAt;
 
+  /// When the listing first became public; drives the "Nuevo" label.
+  final DateTime? publishedAt;
+
+  /// Set while the listing carries the community verified mark.
+  final DateTime? verifiedAt;
+
   const OwnedBusinessProfile({
     required this.id,
     required this.name,
@@ -43,5 +49,7 @@ class OwnedBusinessProfile {
     this.pendingIssueCode,
     this.submittedAt,
     this.reviewedAt,
+    this.publishedAt,
+    this.verifiedAt,
   });
 }

@@ -164,6 +164,8 @@ class BusinessRepositoryImpl implements BusinessRepository {
         pendingIssueCode: _nonEmpty(data['pending_issue_code'] as String?),
         submittedAt: _parseDate(data['submitted_at']),
         reviewedAt: _parseDate(data['reviewed_at']),
+        publishedAt: _parseDate(data['published_at']),
+        verifiedAt: _parseDate(data['verified_at']),
       );
       return Right(profile);
     } catch (e) {

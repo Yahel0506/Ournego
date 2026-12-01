@@ -63,3 +63,7 @@ names and URLs; they are still served and removed through the URL. See
 
 `BusinessRoutes.panel` (shell), `BusinessRoutes.register` and
 `BusinessRoutes.form`. Moderation is owned by `lib/features/moderation`.
+
+## Community verification mark (OUR-167)
+
+`BusinessVerifiedMark`, `BusinessNewLabel` and `BusinessVerificationProgressCard` render the server-decided mark, the "Nuevo" label (published < 14 days ago and unverified) and the owner's aggregate progress. Rule and decisions: `docs/development/plans/our-167-169-community-verification.md`.

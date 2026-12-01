@@ -8,6 +8,7 @@ import 'package:ournego/features/business/domain/entities/business_review_status
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_header.dart';
+import 'package:ournego/features/business/presentation/widgets/business_verification_progress_card_widget.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_background.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_loading.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_name_row.dart';
@@ -178,8 +179,16 @@ class _BusinessPanelDashboardWidgetState
         const SizedBox(height: 10),
         reveal(
           1,
-          BusinessPanelNameRow(businessId: business.id, name: business.name),
+          BusinessPanelNameRow(
+            businessId: business.id,
+            name: business.name,
+            verified: business.verifiedAt != null,
+          ),
         ),
+        if (status == BusinessReviewStatus.approved) ...[
+          const SizedBox(height: 16),
+          BusinessVerificationProgressCard(businessId: business.id),
+        ],
         if (status != BusinessReviewStatus.approved) ...[
           const SizedBox(height: 16),
           reveal(

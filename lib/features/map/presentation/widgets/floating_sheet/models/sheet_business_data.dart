@@ -14,6 +14,8 @@ class SheetBusinessData {
   final double? rating;
   final List<String> images;
   final List<BusinessHours> hours;
+  final DateTime? publishedAt;
+  final DateTime? verifiedAt;
 
   const SheetBusinessData({
     required this.id,
@@ -27,6 +29,8 @@ class SheetBusinessData {
     this.rating,
     required this.images,
     required this.hours,
+    this.publishedAt,
+    this.verifiedAt,
   });
 
   factory SheetBusinessData.fromBusiness(
@@ -46,6 +50,8 @@ class SheetBusinessData {
       rating: rating,
       images: business.images,
       hours: business.hours,
+      publishedAt: business.publishedAt,
+      verifiedAt: business.verifiedAt,
     );
   }
 
@@ -66,6 +72,8 @@ class SheetBusinessData {
       rating: rating ?? this.rating,
       images: images,
       hours: hours ?? this.hours,
+      publishedAt: publishedAt,
+      verifiedAt: verifiedAt,
     );
   }
 
@@ -81,6 +89,8 @@ class SheetBusinessData {
       'isFavorite': isFavorite,
       'rating': rating,
       'images': images,
+      'publishedAt': publishedAt?.toIso8601String(),
+      'verifiedAt': verifiedAt?.toIso8601String(),
       'hours': hours
           .map(
             (hour) => {
@@ -139,6 +149,8 @@ class SheetBusinessData {
       rating: (json['rating'] as num?)?.toDouble(),
       images: images,
       hours: hours,
+      publishedAt: DateTime.tryParse(json['publishedAt'] as String? ?? ''),
+      verifiedAt: DateTime.tryParse(json['verifiedAt'] as String? ?? ''),
     );
   }
 }

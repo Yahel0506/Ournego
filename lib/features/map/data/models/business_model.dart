@@ -16,6 +16,8 @@ class BusinessModel extends Business {
     required super.images,
     required super.visitCount,
     required super.hours,
+    super.publishedAt,
+    super.verifiedAt,
   });
 
   factory BusinessModel.fromSupabase(
@@ -47,6 +49,11 @@ class BusinessModel extends Business {
       images: images,
       visitCount: visitCount,
       hours: hours,
+      publishedAt: _date(data['published_at']),
+      verifiedAt: _date(data['verified_at']),
     );
   }
+
+  static DateTime? _date(Object? raw) =>
+      raw is String ? DateTime.tryParse(raw)?.toLocal() : null;
 }
