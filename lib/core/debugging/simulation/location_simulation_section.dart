@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ournego/core/debugging/presentation/widgets/debug_panel_widgets.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_providers.dart';
 
@@ -14,39 +15,23 @@ class LocationSimulationSection extends ConsumerWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final selected = controller.value.locationMode;
         return Column(
           key: const ValueKey('debugLocationSimulation'),
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                'Simulación de ubicación',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+            const DebugDescription(
+              'Sustituye el permiso, el GPS y sus diálogos del sistema. Los '
+              'modos "acepta" pasan a Concedida cuando la app lo pide.',
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Sustituye el permiso, el GPS y sus diálogos del sistema. '
-                'Los modos "acepta" pasan a Concedida cuando la app lo pide.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+            DebugChoiceGroup<LocationMode>(
+              values: LocationMode.values,
+              selected: controller.value.locationMode,
+              keyPrefix: 'debugLocationMode',
+              label: (v) => v.label,
+              description: (v) => v.description,
+              onSelected: (v) =>
+                  controller.update(controller.value.copyWith(locationMode: v)),
             ),
-            for (final mode in LocationMode.values)
-              ListTile(
-                key: ValueKey('debugLocationMode-${mode.name}'),
-                title: Text(mode.label),
-                subtitle: Text(mode.description),
-                trailing: mode == selected
-                    ? const Icon(Icons.check_circle_rounded)
-                    : null,
-                selected: mode == selected,
-                onTap: () => controller.update(
-                  controller.value.copyWith(locationMode: mode),
-                ),
-              ),
           ],
         );
       },

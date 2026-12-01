@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 // Conditional import for web-specific environment configuration
+import 'package:ournego/core/debugging/simulation/debug_router_hooks.dart';
 import 'package:ournego/core/debugging/simulation/debug_restart_scope.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_badge.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_controller.dart';
@@ -15,6 +16,7 @@ import 'package:ournego/core/debugging/simulation/debug_overrides.dart';
 import 'package:ournego/core/debugging/simulation/simulated_http_client.dart';
 import 'package:ournego/core/debugging/simulation/simulated_startup_failure_banner.dart';
 import 'package:ournego/core/debugging/simulation/startup_fault_interceptors.dart';
+import 'package:ournego/core/debugging/simulation/test_world/test_image_server.dart';
 import 'package:ournego/core/env_config_stub.dart'
     if (dart.library.js_interop) 'package:ournego/core/env_config_web.dart';
 import 'package:ournego/core/ournego_colors.dart';
@@ -38,6 +40,9 @@ Future<void> main() async {
   final simulatedHttpClient = simulation == null
       ? null
       : SimulatedHttpClient(mode: () => simulation.value.networkMode);
+  // Loopback server for the test listings' pictures (debug builds only).
+  final testImages = simulation == null ? null : TestImageServer();
+  await testImages?.start();
 
   runApp(
     BetterFeedback(
@@ -45,7 +50,11 @@ Future<void> main() async {
         builder: (context) => ProviderScope(
           overrides: [
             if (simulation != null && simulatedHttpClient != null)
-              ...debugSimulationOverrides(simulation, simulatedHttpClient),
+              ...debugSimulationOverrides(
+                simulation,
+                simulatedHttpClient,
+                testImages!,
+              ),
           ],
           child: StartupGate(
             controller: StartupController.production(
@@ -91,9 +100,13 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  late final DebugRouterHooks? _debugHooks = kDebugMode
+      ? debugRouterHooks(context)
+      : null;
   late final GoRouter _router = createAppRouter(
     startOnMap: widget.startOnMap,
-    authStateChanges: widget.authStateChanges,
+    authStateChanges: widget.authStateChanges ?? _debugHooks?.authStateChanges,
+    currentSessionUserId: _debugHooks?.currentSessionUserId,
     navigatorKey: _navigatorKey,
   );
 

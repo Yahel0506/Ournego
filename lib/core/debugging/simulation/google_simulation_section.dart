@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ournego/core/debugging/presentation/widgets/debug_panel_widgets.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_providers.dart';
 
@@ -14,39 +15,24 @@ class GoogleSimulationSection extends ConsumerWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final selected = controller.value.googleOutcome;
         return Column(
           key: const ValueKey('debugGoogleSimulation'),
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                'Simulación de Google',
-                style: Theme.of(context).textTheme.titleMedium,
+            const DebugDescription(
+              'Afecta al próximo intento de iniciar sesión con Google. El éxito '
+              'no se puede simular: necesita un token real.',
+            ),
+            DebugChoiceGroup<GoogleOutcome>(
+              values: GoogleOutcome.values,
+              selected: controller.value.googleOutcome,
+              keyPrefix: 'debugGoogleOutcome',
+              label: (v) => v.label,
+              description: (v) => v.description,
+              onSelected: (v) => controller.update(
+                controller.value.copyWith(googleOutcome: v),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Afecta al próximo intento de iniciar sesión con Google. El '
-                'éxito no se puede simular: necesita un token real.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            for (final outcome in GoogleOutcome.values)
-              ListTile(
-                key: ValueKey('debugGoogleOutcome-${outcome.name}'),
-                title: Text(outcome.label),
-                subtitle: Text(outcome.description),
-                trailing: outcome == selected
-                    ? const Icon(Icons.check_circle_rounded)
-                    : null,
-                selected: outcome == selected,
-                onTap: () => controller.update(
-                  controller.value.copyWith(googleOutcome: outcome),
-                ),
-              ),
           ],
         );
       },

@@ -6,6 +6,34 @@ distinta de la dueña) y **Vecina** (cuenta con perfil completo). Para votar y
 reportar sin esperar 3 días, baja temporalmente los umbrales (paso 0) y restáuralos
 al terminar.
 
+## Atajo: cuentas y negocios de prueba en el panel de debug
+
+Sin cuentas reales ni SQL: en la app debug, abre el panel (menú de perfil) y usa
+la sección **Cuentas y negocios de prueba**.
+
+- **Mostrar 5 negocios de prueba en el mapa** los pone junto a los reales
+  (Ciudad Guzmán). Existen solo en memoria y se reinician al cerrar la app.
+- **Cuenta**: Dueño (eliges de cuál de los 5), Administrador (2 cuentas) o Vecino
+  (5 cuentas). Cada cuenta guarda sus propias respuestas, reportes y favoritos, así
+  que con 5 vecinos distintos se llega a la verificación o al ocultamiento sin
+  botones de ayuda. Cualquier cuenta puede reportar los negocios de prueba que no
+  son suyos. Al elegirla, la
+  app se comporta como si hubieras iniciado sesión con ella; «Cerrar sesión»
+  vuelve a tu cuenta real. Las pantallas son las reales; la regla de confianza es
+  la de producción (5 confirmaciones, 7 días, 3 reportes ocultan).
+- **Mundo de prueba**: «Avanzar 7 días», «Restablecer mundo» y, por negocio,
+  «+1 confirma», «+1 no existe», «+1 reporte» y «Señal de anillo» simulan a otros
+  vecinos.
+
+Los 5 negocios: 1 Panadería La Nueva (nuevo, 0/5), 2 Taquería El Cerro (4/5,
+una confirmación la verifica), 3 Ferretería Don Beto (verificado), 4 Papelería
+Aurora (oculto por 3 reportes, se puede apelar) y 5 Cafetería Los Arcos
+(verificación pausada por anillo de votos). Con esto se cubren los pasos 1 a 3
+sin tocar el servidor. Cada negocio trae 3 fotos aleatorias generadas en el
+dispositivo; como Dueño puedes subir y borrar fotos, reordenarlas y editar nombre,
+descripción, ubicación, categoría, teléfono y horario: todo queda en memoria y se
+vuelve a la versión inicial al cerrar la app o con «Restablecer mundo».
+
 ## 0. Preparar umbrales de prueba (SQL editor de Supabase)
 
 ```sql

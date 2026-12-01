@@ -104,6 +104,30 @@ enum GoogleOutcome {
   final String description;
 }
 
+/// Account the app pretends to be signed in with (debug builds only).
+///
+/// Anything other than [real] runs against the in-memory test world, never the
+/// server, so these accounts cannot touch real data.
+enum TestPersona {
+  real('Mi cuenta real', 'La app usa la sesión de Supabase.'),
+  owner('Dueño', 'Dueño de uno de los negocios de prueba.'),
+  reviewer(
+    'Revisora',
+    'Revisa la cola y los reportes de los negocios de prueba.',
+  ),
+  neighbor(
+    'Vecino',
+    'Una persona cualquiera que confirma y reporta negocios (5 cuentas).',
+  );
+
+  const TestPersona(this.label, this.description);
+
+  final String label;
+  final String description;
+
+  bool get isSimulated => this != TestPersona.real;
+}
+
 /// Everything the debug panel can simulate. Immutable; extend with one field
 /// per simulated variable.
 class DebugSimulation {
@@ -112,29 +136,56 @@ class DebugSimulation {
     this.networkMode = NetworkMode.real,
     this.locationMode = LocationMode.real,
     this.googleOutcome = GoogleOutcome.real,
+    this.persona = TestPersona.real,
+    this.ownerBusinessId,
+    this.accountIndex = 0,
+    this.showTestBusinesses = false,
   });
 
   final StartupFault startupFault;
   final NetworkMode networkMode;
   final LocationMode locationMode;
   final GoogleOutcome googleOutcome;
+  final TestPersona persona;
+
+  /// Test business owned by the [TestPersona.owner] account.
+  final String? ownerBusinessId;
+
+  /// Which of the neighbour (5) or reviewer (2) accounts is signed in, from 0.
+  final int accountIndex;
+
+  /// The 1-based number of the selected account, clamped to [count].
+  int accountNumber(int count) => accountIndex.clamp(0, count - 1) + 1;
+
+  /// Whether the fake businesses of the test world show on the map.
+  final bool showTestBusinesses;
 
   bool get isActive =>
       startupFault != StartupFault.none ||
       networkMode != NetworkMode.real ||
       locationMode != LocationMode.real ||
-      googleOutcome != GoogleOutcome.real;
+      googleOutcome != GoogleOutcome.real ||
+      persona.isSimulated ||
+      showTestBusinesses;
 
   DebugSimulation copyWith({
     StartupFault? startupFault,
     NetworkMode? networkMode,
     LocationMode? locationMode,
     GoogleOutcome? googleOutcome,
+    TestPersona? persona,
+    String? ownerBusinessId,
+    int? accountIndex,
+    bool? showTestBusinesses,
   }) => DebugSimulation(
     startupFault: startupFault ?? this.startupFault,
     networkMode: networkMode ?? this.networkMode,
     locationMode: locationMode ?? this.locationMode,
     googleOutcome: googleOutcome ?? this.googleOutcome,
+    persona: persona ?? this.persona,
+    ownerBusinessId: ownerBusinessId ?? this.ownerBusinessId,
+    accountIndex: accountIndex ?? this.accountIndex,
+    showTestBusinesses: showTestBusinesses ?? this.showTestBusinesses,
   );
 
   Map<String, Object?> toJson() => {
@@ -142,6 +193,10 @@ class DebugSimulation {
     'networkMode': networkMode.name,
     'locationMode': locationMode.name,
     'googleOutcome': googleOutcome.name,
+    'persona': persona.name,
+    'ownerBusinessId': ownerBusinessId,
+    'accountIndex': accountIndex,
+    'showTestBusinesses': showTestBusinesses,
   };
 
   factory DebugSimulation.fromJson(Map<String, Object?> json) {
@@ -164,6 +219,10 @@ class DebugSimulation {
         'googleOutcome',
         GoogleOutcome.real,
       ),
+      persona: pick(TestPersona.values, 'persona', TestPersona.real),
+      ownerBusinessId: json['ownerBusinessId'] as String?,
+      accountIndex: (json['accountIndex'] as num?)?.toInt() ?? 0,
+      showTestBusinesses: json['showTestBusinesses'] == true,
     );
   }
 }
