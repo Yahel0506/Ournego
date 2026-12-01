@@ -93,4 +93,29 @@ void main() {
     await _pump(tester, const BusinessOpenReportsNotice(summary: {}));
     expect(find.byKey(const Key('openReportsTitle')), findsNothing);
   });
+
+  testWidgets('open reports on a published listing offer to ask for a review', (
+    tester,
+  ) async {
+    var appeals = 0;
+    await _pump(
+      tester,
+      BusinessOpenReportsNotice(
+        summary: const {BusinessReportReason.closed: 1},
+        onAppeal: () => appeals++,
+      ),
+    );
+    await tester.tap(find.byKey(const Key('appealReviewButton')));
+    expect(appeals, 1);
+
+    await _pump(
+      tester,
+      BusinessOpenReportsNotice(
+        summary: const {BusinessReportReason.closed: 1},
+        appealRequestedAt: DateTime(2026, 11, 30),
+      ),
+    );
+    expect(find.byKey(const Key('appealReviewButton')), findsNothing);
+    expect(find.byKey(const Key('appealRequestedMessage')), findsOneWidget);
+  });
 }

@@ -35,8 +35,8 @@ class SheetHeader extends StatelessWidget {
     if (!verified && !isNew) return title;
     return Row(
       children: [
-        Flexible(child: title),
         if (verified) const BusinessVerifiedMark(),
+        Flexible(child: title),
         if (isNew) ...[const SizedBox(width: 8), const BusinessNewLabel()],
       ],
     );

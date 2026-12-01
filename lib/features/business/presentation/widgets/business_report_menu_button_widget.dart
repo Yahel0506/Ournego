@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/core/theme/tokens/ournego_radius_tokens.dart';
 import 'package:ournego/core/theme/tokens/ournego_spacing_tokens.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
@@ -10,35 +9,44 @@ import 'package:ournego/features/business/presentation/widgets/business_report_d
 import 'package:ournego/shared/widgets/buttons/buttons.dart';
 import 'package:ournego/shared/widgets/container_transform/container_transform_origin.dart';
 import 'package:ournego/shared/widgets/container_transform/show_ournego_window.dart';
+import 'package:ournego/shared/widgets/ournego_brick_group.dart';
 import 'package:ournego/shared/widgets/ournego_dialog_surface.dart';
 import 'package:ournego/shared/widgets/ournego_snackbars.dart';
 
-/// "More" button of the business sheet: opens a small menu whose entry
-/// "Reportar negocio" leads to the reasons dialog.
+/// "More" button of the business sheet: opens a small menu with "Compartir"
+/// and, for signed-in visitors, "Reportar negocio", which leads to the reasons
+/// dialog.
 ///
-/// It is hidden for guests and for the business owner. That is only a
-/// convenience: the server rejects a report from the owner anyway.
+/// Guests and the business owner only get "Compartir". Hiding the report entry
+/// is only a convenience: the server rejects a report from the owner anyway.
 class BusinessReportMenuButtonWidget extends ConsumerWidget {
   final String businessId;
   final String ownerId;
+  final VoidCallback onShare;
 
   const BusinessReportMenuButtonWidget({
     super.key,
     required this.businessId,
     required this.ownerId,
+    required this.onShare,
   });
 
   Future<void> _open(
     BuildContext context,
-    ContainerTransformOriginController origin,
-  ) async {
+    ContainerTransformOriginController origin, {
+    required bool canReport,
+  }) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final chose = await showOurnegoMenu<bool>(
+    final chose = await showOurnegoMenu<_MoreChoice>(
       context: context,
       origin: origin,
-      builder: (_) => const _ReportMenu(),
+      builder: (_) => _MoreMenu(canReport: canReport),
     );
-    if (chose != true || !context.mounted) return;
+    if (chose == _MoreChoice.share) {
+      onShare();
+      return;
+    }
+    if (chose != _MoreChoice.report || !context.mounted) return;
     final sent = await showBusinessReportDialog(
       context,
       businessId: businessId,
@@ -56,7 +64,7 @@ class BusinessReportMenuButtonWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userId = ref.watch(currentUserIdProvider);
-    if (userId == null || userId == ownerId) return const SizedBox.shrink();
+    final canReport = userId != null && userId != ownerId;
 
     return Padding(
       padding: const EdgeInsets.only(right: OurnegoSpacingTokens.xs),
@@ -70,15 +78,19 @@ class BusinessReportMenuButtonWidget extends ConsumerWidget {
           radius: OurnegoRadiusTokens.lg,
           icon: Icons.more_horiz_rounded,
           semanticLabel: 'Más opciones',
-          onPressed: () => _open(context, origin),
+          onPressed: () => _open(context, origin, canReport: canReport),
         ),
       ),
     );
   }
 }
 
-class _ReportMenu extends StatelessWidget {
-  const _ReportMenu();
+enum _MoreChoice { share, report }
+
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({required this.canReport});
+
+  final bool canReport;
 
   @override
   Widget build(BuildContext context) {
@@ -93,19 +105,24 @@ class _ReportMenu extends StatelessWidget {
             child: OurnegoDialogSurface(
               customHorizontalPadding: OurnegoSpacingTokens.sm,
               customVerticalPadding: OurnegoSpacingTokens.sm,
-              child: ListTile(
-                key: const ValueKey('businessReportMenuEntry'),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(OurnegoRadiusTokens.lg),
-                ),
-                leading: Icon(Icons.flag_outlined, color: colorScheme.error),
-                title: Text(
-                  'Reportar negocio',
-                  style: OurnegoTextStyles.body.copyWith(
-                    color: colorScheme.error,
+              child: OurnegoBrickGroup(
+                bricks: [
+                  OurnegoBrick(
+                    key: const ValueKey('businessShareMenuEntry'),
+                    icon: Icons.share_rounded,
+                    label: 'Compartir',
+                    onTap: () => Navigator.of(context).pop(_MoreChoice.share),
                   ),
-                ),
-                onTap: () => Navigator.of(context).pop(true),
+                  if (canReport)
+                    OurnegoBrick(
+                      key: const ValueKey('businessReportMenuEntry'),
+                      icon: Icons.flag_outlined,
+                      label: 'Reportar negocio',
+                      color: colorScheme.error,
+                      onTap: () =>
+                          Navigator.of(context).pop(_MoreChoice.report),
+                    ),
+                ],
               ),
             ),
           ),

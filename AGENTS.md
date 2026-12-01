@@ -568,6 +568,7 @@ This repo has multiple documentation entrypoints. Before creating new docs, pref
 - `docs/development/plans/container-transform.md`: container transform plan (decisions D1–D32 and E1–E8, waves 0–8, status).
 - `docs/development/plans/our-113-moderation.md`: moderation queue, decision log and current trust rules.
 - `docs/development/plans/our-171-linear-criteria.md`: proposed acceptance criteria for OUR-117 and OUR-119.
+- `docs/development/plans/our-167-169-community-verification.md`: verification mark, report/appeal moderation, abuse detection, reputation and metrics (OUR-167, 168, 169).
 - `docs/development/plans/our-165-community-confirmation.md`: community confirmation ("¿Conoces este negocio?"): table, server validity rule, card and decisions.
 - `docs/development/plans/our-166-reports.md`: business reports (table, server rules, automatic hiding) and the client flow.
 - `docs/development/plans/our-110-debug-simulation.md`: debug simulator (startup, network, session, location, Google) and its panel.

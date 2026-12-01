@@ -231,6 +231,16 @@ void main() {
           child: const MaterialApp(home: DebugPanel()),
         ),
       );
+      final entry = find.byKey(const ValueKey('debugOpenNetwork'));
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
       final tile = find.byKey(const ValueKey('debugNetworkMode-offline'));
       await tester.ensureVisible(tile);
       await tester.tap(tile);

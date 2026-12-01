@@ -71,3 +71,7 @@ names and URLs; they are still served and removed through the URL. See
 ## Hidden listings and appeals (OUR-168)
 
 The owner panel shows the `under_review` state with the reasons of the reports and a "Pedir revisión" button (`appeal_business_review`, one per hidden situation). Open reports that do not hide are shown as counts by reason (`BusinessOpenReportsNotice`).
+
+## Abuse protection (OUR-169)
+
+The server pauses verification of a listing when its confirmations look like a vote ring and ignores reporters with a bad record for the automatic hiding. None of this is visible in the client; see the plan doc.

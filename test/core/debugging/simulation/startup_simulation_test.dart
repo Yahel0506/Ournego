@@ -243,6 +243,8 @@ void main() {
         },
       ),
     );
+    await tester.tap(find.byKey(const ValueKey('debugOpenStartup')));
+    await tester.pumpAndSettle();
     final fault = find.byKey(
       const ValueKey('debugStartupFault-initialization'),
     );

@@ -35,6 +35,13 @@ abstract class ModerationRepository {
   /// Listings that need a decision because of reports, appeals first.
   Future<Either<Failure, List<ReportCase>>> getReportCases();
 
+  /// Releases ([release] true) or keeps the verification pause of an abuse flag.
+  /// Fails like [decide].
+  Future<Either<Failure, void>> resolveAbuseFlag({
+    required int flagId,
+    required bool release,
+  });
+
   /// Resolves the open reports of [businessId]. [reason] is required to uphold.
   /// Fails like [decide].
   Future<Either<Failure, void>> resolveReportCase({

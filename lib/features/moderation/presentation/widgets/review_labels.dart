@@ -17,6 +17,9 @@ const _logCodes = {
   'appeal': 'La dueña pidió revisión',
   'reports_dismissed': 'Reportes descartados',
   'reports': 'Ocultada por reportes de la comunidad',
+  'verification_paused': 'Verificación pausada por posible abuso',
+  'pause_released': 'Pausa de verificación liberada',
+  'pause_kept': 'Pausa de verificación mantenida',
 };
 
 /// The reason to show under a history row, or null when it is only a code.

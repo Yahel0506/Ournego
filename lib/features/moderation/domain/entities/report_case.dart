@@ -14,6 +14,15 @@ class ReportCaseReason {
   });
 }
 
+/// A possible vote ring found by the server: verification is paused until
+/// moderation releases or keeps the pause.
+class AbuseFlag {
+  final int id;
+  final String signal;
+
+  const AbuseFlag({required this.id, required this.signal});
+}
+
 /// A listing that moderation has to resolve because of reports: hidden by the
 /// automatic rule (`underReview`) or approved with open reports that do not
 /// hide. Reporter identities are never part of it, only their number.
@@ -26,6 +35,7 @@ class ReportCase {
   final bool isOwnBusiness;
   final int reporters;
   final List<ReportCaseReason> reasons;
+  final List<AbuseFlag> flags;
 
   const ReportCase({
     required this.businessId,
@@ -36,10 +46,12 @@ class ReportCase {
     required this.isOwnBusiness,
     required this.reporters,
     required this.reasons,
+    this.flags = const [],
   });
 
   bool get isHidden => status == BusinessReviewStatus.underReview;
   bool get isAppeal => appealRequestedAt != null;
+  bool get hasOpenReports => reasons.isNotEmpty;
 }
 
 /// What moderation decides about a [ReportCase].

@@ -68,3 +68,87 @@ back): `docs/sql/tests/2026-11-30_business_report_moderation_test.sql`.
 - Client: "Reportes" tab (replaces the old "En revisión" tab) with
   `ReportCaseCard` and `runReportCaseResolution`; owner panel shows the hidden
   state, the reasons, "Pedir revisión" and, once asked, the appeal status.
+
+## OUR-169 - Abuse detection, internal reputation and metrics
+
+Migration: `docs/sql/2026-11-30_business_abuse_detection.sql`. Test (rolls
+back): `docs/sql/tests/2026-11-30_business_abuse_detection_test.sql`.
+
+- Vote rings. After each counted `yes` answer the owner's approved listings are
+  checked by `private.evaluate_vote_ring`. A listing with at least
+  `ring_min_confirmations` (5) counted `yes` answers is paused
+  (`verification_paused = true`, mark removed), a row is added to
+  `business_abuse_flags` and the pause is logged (`system`,
+  `verification_paused`) when at least `velocity_limit` (60) % of those answers
+  - `burst`: arrived inside `velocity_window` (10 minutes), or
+  - `same_period`: come from accounts created inside `ring_same_period` (24 h), or
+  - `owner_group`: come from accounts (at least `ring_shared_accounts`, 3) that
+    also confirmed another listing of the same owner.
+  Only answers newer than the last resolved flag count, so a released listing is
+  not flagged again for the same answers. The check also runs on sibling listings
+  of the owner because a new answer can complete a group.
+- Moderation: `resolve_abuse_flag(flag, release)` (reviewers, not on their own
+  business) releases or keeps the pause; both decisions are logged
+  (`pause_released`, `pause_kept`). Open flags appear in the "Reportes" tab
+  (`list_report_cases` returns them) with "Liberar pausa" / "Mantener pausa".
+- Internal reputation: `private.reporter_discounted(user)` is true for an account
+  with at least `reporter_discard_limit` (3) dismissed reports and none upheld.
+  `evaluate_report_hiding` ignores those reporters for the automatic threshold.
+  Nothing about it reaches a client; one upheld report clears it.
+- Metrics (read only, reviewers): `select public.get_trust_metrics();` returns
+  `avg_seconds_to_publish`, `pending_rate_pct`, `answers_total`,
+  `listings_with_answer_pct` (the app does not record sheet views, so the answer
+  rate is measured per listing), `verified_30d_pct`, `reports_per_100_listings`,
+  `report_confirmation_rate_pct`, hidden / restored totals with
+  `false_positive_pct`, and `cases_per_week` (reviewer log rows, last 8 weeks).
+- Tuning: every threshold is a column of `private.trust_settings`; change it in
+  the Supabase dashboard, no migration or release needed.
+
+## Decisions on the open questions of the plan
+
+1. Guests do not see the question (it needs an account to be stored), and the
+   sheet offers no sign-in shortcut for now.
+2. Thresholds stay at 5 confirmations / 7 days / 3 reporters for the pilot; adjust
+   them with `get_trust_metrics()` once there is traffic.
+3. Existing catalog: `published_at = created_at`; no "Nuevo" label after 14 days,
+   judged by the same rule.
+4. The mark shows in the sheet and the owner panel, not on map markers.
+5. The owner is told through the panel only (hidden state, reasons, open-report
+   counts); no push or email in this stage.
+6. Accounts newer than `voter_min_age` (3 days) can answer and report but do not
+   count; creating a listing is governed by OUR-164.
+
+## Version 0.7.0 text (Spanish)
+
+> Publica tu negocio al instante: ya no esperas una aprobación previa. La
+> comunidad confirma los negocios con la pregunta «¿Conoces este negocio?» y los
+> que reúnen suficientes confirmaciones reciben una palomita. Puedes reportar
+> negocios y, si ocultan el tuyo por error, pedir una revisión desde tu panel.
+
+## Ajustes tras la primera ronda de pruebas (migración 2026-12-01)
+
+Migración: `docs/sql/2026-12-01_business_appeal_open_reports.sql`. Test (con
+rollback): `docs/sql/tests/2026-12-01_business_appeal_open_reports_test.sql`.
+
+- La insignia de verificado es un sello azul (`businessVerifiedColor`, 24 px) a la
+  **izquierda** del nombre, en la ficha y en el panel. Al tocarla, el diálogo solo
+  muestra la insignia junto a «Negocio verificado» y la frase «La existencia de
+  este negocio ha sido confirmada por varias personas de la comunidad.».
+- La tarjeta de progreso del dueño tiene una barra para las confirmaciones y otra
+  para los días («3 de 7 días»), en el mismo recuadro. `get_business_verification_progress`
+  devuelve `window_days`; la barra de días desaparece cuando ya no faltan días.
+- El dueño puede pedir revisión también en un negocio publicado con reportes
+  abiertos (antes solo oculto): `appeal_business_review` acepta `under_review` o
+  `approved` con reportes abiertos y registra `appeal` con `from = to = status`.
+  La apelación se limpia al resolver los reportes o al salir de
+  `approved` / `under_review`. El botón vive en el aviso «Reportes por revisar».
+- Pedir publicación (`Solicitar publicación`) sigue siendo solo para negocios
+  rechazados o retirados.
+
+Segunda ronda de pruebas: el diálogo de la insignia vuelve a tener el botón
+«Entendido». En la ficha del negocio, «Compartir» pasó al menú de los tres puntos
+(que ahora siempre aparece; «Reportar negocio» sigue solo para visitantes con
+sesión que no son el dueño). Las opciones del menú y los motivos del reporte usan
+`OurnegoBrickGroup` (`lib/shared/widgets/ournego_brick_group.dart`), la misma
+distribución en «ladrillos» del diálogo de ajustes; el motivo elegido se tiñe y
+lleva una palomita.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ournego/core/debugging/presentation/widgets/debug_panel_widgets.dart';
 import 'package:ournego/core/debugging/simulation/debug_restart_scope.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_providers.dart';
@@ -8,6 +9,7 @@ import 'package:ournego/core/debugging/simulation/session_expiry_simulator.dart'
 import 'package:ournego/core/debugging/simulation/session_simulation_section.dart';
 import 'package:ournego/core/debugging/simulation/simulation_presets.dart';
 import 'package:ournego/shared/widgets/buttons/buttons.dart';
+import 'package:ournego/shared/widgets/ournego_brick_group.dart';
 
 /// The six OUR-140 scenarios, one tap each, plus a full reset.
 class SimulationPresetsSection extends ConsumerWidget {
@@ -38,48 +40,39 @@ class SimulationPresetsSection extends ConsumerWidget {
     final controller = ref.watch(debugSimulationControllerProvider);
     return Column(
       key: const ValueKey('debugPresets'),
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            'Escenarios de OUR-140',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+        const DebugDescription(
+          'Cada escenario parte de un estado limpio. Los que empiezan al '
+          'abrir la app reinician el arranque.',
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Cada escenario parte de un estado limpio. Los que empiezan al '
-            'abrir la app reinician el arranque.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+        OurnegoBrickGroup(
+          bricks: [
+            for (final preset in simulationPresets)
+              OurnegoBrick(
+                key: ValueKey('debugPreset-${preset.id}'),
+                label: preset.title,
+                subtitle: preset.expected,
+                onTap: () => _apply(context, ref, preset),
+              ),
+          ],
         ),
-        for (final preset in simulationPresets)
-          ListTile(
-            key: ValueKey('debugPreset-${preset.id}'),
-            title: Text(preset.title),
-            subtitle: Text(preset.expected),
-            isThreeLine: true,
-            onTap: () => _apply(context, ref, preset),
-          ),
+        const SizedBox(height: 16),
         ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => Padding(
-            padding: const EdgeInsets.all(16),
-            child: OurnegoButton.secondary(
-              key: const ValueKey('debugResetAll'),
-              label: 'Restablecer todo',
-              icon: Icons.layers_clear_rounded,
-              onPressed: controller.value.isActive
-                  ? () {
-                      final needsRestart =
-                          controller.value.startupFault != StartupFault.none;
-                      controller.update(const DebugSimulation());
-                      if (needsRestart) DebugRestartScope.restart(context);
-                    }
-                  : null,
-            ),
+          builder: (context, _) => OurnegoButton.secondary(
+            key: const ValueKey('debugResetAll'),
+            label: 'Restablecer todo',
+            icon: Icons.layers_clear_rounded,
+            expanded: true,
+            onPressed: controller.value.isActive
+                ? () {
+                    final needsRestart =
+                        controller.value.startupFault != StartupFault.none;
+                    controller.update(const DebugSimulation());
+                    if (needsRestart) DebugRestartScope.restart(context);
+                  }
+                : null,
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ournego/core/debugging/presentation/widgets/debug_panel_widgets.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation.dart';
 import 'package:ournego/core/debugging/simulation/debug_simulation_providers.dart';
 
@@ -14,39 +15,23 @@ class NetworkSimulationSection extends ConsumerWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final selected = controller.value.networkMode;
         return Column(
           key: const ValueKey('debugNetworkSimulation'),
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                'Simulación de red',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+            const DebugDescription(
+              'Se aplica al instante y también en el próximo arranque en '
+              'frío (una vez).',
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Se aplica al instante y también en el próximo arranque en '
-                'frío (una vez).',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+            DebugChoiceGroup<NetworkMode>(
+              values: NetworkMode.values,
+              selected: controller.value.networkMode,
+              keyPrefix: 'debugNetworkMode',
+              label: (v) => v.label,
+              description: (v) => v.description,
+              onSelected: (v) =>
+                  controller.update(controller.value.copyWith(networkMode: v)),
             ),
-            for (final mode in NetworkMode.values)
-              ListTile(
-                key: ValueKey('debugNetworkMode-${mode.name}'),
-                title: Text(mode.label),
-                subtitle: Text(mode.description),
-                trailing: mode == selected
-                    ? const Icon(Icons.check_circle_rounded)
-                    : null,
-                selected: mode == selected,
-                onTap: () => controller.update(
-                  controller.value.copyWith(networkMode: mode),
-                ),
-              ),
           ],
         );
       },

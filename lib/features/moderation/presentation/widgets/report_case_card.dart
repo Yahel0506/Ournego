@@ -18,6 +18,7 @@ class ReportCaseCard extends StatelessWidget {
     required this.onDismiss,
     required this.onUphold,
     required this.onHistory,
+    required this.onFlag,
   });
 
   final ReportCase reportCase;
@@ -25,6 +26,9 @@ class ReportCaseCard extends StatelessWidget {
   final VoidCallback onDismiss;
   final VoidCallback onUphold;
   final VoidCallback onHistory;
+
+  /// Releases (true) or keeps (false) the pause of the first open flag.
+  final ValueChanged<bool> onFlag;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,15 @@ class ReportCaseCard extends StatelessWidget {
                 for (final note in reason.notes)
                   Text('“$note”', style: OurnegoTextStyles.caption),
               ],
+              for (final flag in c.flags) ...[
+                const SizedBox(height: OurnegoSpacingTokens.xs),
+                Text(
+                  'Posible anillo de votos: ${abuseSignalLabel(flag.signal)}. '
+                  'La verificación está en pausa.',
+                  key: const Key('reportCaseFlag'),
+                  style: OurnegoTextStyles.bodyCompact,
+                ),
+              ],
               const SizedBox(height: OurnegoSpacingTokens.sm),
               if (c.isOwnBusiness)
                 const Text(
@@ -89,18 +102,38 @@ class ReportCaseCard extends StatelessWidget {
                 spacing: OurnegoSpacingTokens.xs,
                 runSpacing: OurnegoSpacingTokens.xs,
                 children: [
-                  OurnegoButton.primary(
-                    key: const Key('reportCaseDismissButton'),
-                    size: OurnegoButtonSize.compact,
-                    label: 'Descartar',
-                    onPressed: enabled && !c.isOwnBusiness ? onDismiss : null,
-                  ),
-                  OurnegoButton.secondary(
-                    key: const Key('reportCaseUpholdButton'),
-                    size: OurnegoButtonSize.compact,
-                    label: 'Confirmar y retirar',
-                    onPressed: enabled && !c.isOwnBusiness ? onUphold : null,
-                  ),
+                  if (c.flags.isNotEmpty) ...[
+                    OurnegoButton.primary(
+                      key: const Key('reportCaseReleaseButton'),
+                      size: OurnegoButtonSize.compact,
+                      label: 'Liberar pausa',
+                      onPressed: enabled && !c.isOwnBusiness
+                          ? () => onFlag(true)
+                          : null,
+                    ),
+                    OurnegoButton.secondary(
+                      key: const Key('reportCaseKeepButton'),
+                      size: OurnegoButtonSize.compact,
+                      label: 'Mantener pausa',
+                      onPressed: enabled && !c.isOwnBusiness
+                          ? () => onFlag(false)
+                          : null,
+                    ),
+                  ],
+                  if (c.isHidden || c.hasOpenReports) ...[
+                    OurnegoButton.primary(
+                      key: const Key('reportCaseDismissButton'),
+                      size: OurnegoButtonSize.compact,
+                      label: 'Descartar',
+                      onPressed: enabled && !c.isOwnBusiness ? onDismiss : null,
+                    ),
+                    OurnegoButton.secondary(
+                      key: const Key('reportCaseUpholdButton'),
+                      size: OurnegoButtonSize.compact,
+                      label: 'Confirmar y retirar',
+                      onPressed: enabled && !c.isOwnBusiness ? onUphold : null,
+                    ),
+                  ],
                   OurnegoButton.secondary(
                     key: const Key('reportCaseHistoryButton'),
                     size: OurnegoButtonSize.compact,
@@ -118,3 +151,11 @@ class ReportCaseCard extends StatelessWidget {
 
   static String _people(int n) => n == 1 ? '1 persona' : '$n personas';
 }
+
+/// What the abuse signal means, in the reviewer's words.
+String abuseSignalLabel(String signal) => switch (signal) {
+  'burst' => 'muchas confirmaciones en pocos minutos',
+  'same_period' => 'cuentas creadas casi al mismo tiempo',
+  'owner_group' => 'el mismo grupo confirma varios negocios del mismo dueño',
+  _ => 'señal desconocida',
+};

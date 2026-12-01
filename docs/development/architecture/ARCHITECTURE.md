@@ -115,8 +115,13 @@ visible publicly. The other states are `pending`, `rejected`, `withdrawn` and
 server triggers and RLS, and status changes are audited.
 
 Publication (`published_at`) is independent of community verification
-(`verified_at`, `verification_paused`). The current trust migration establishes
-and protects these fields; it does not itself implement community voting.
+(`verified_at`, `verification_paused`). `private.recompute_business_trust`
+(triggers and pg_cron) sets and clears the mark from community confirmations and
+reports, `private.evaluate_vote_ring` pauses it on abuse signals, and only
+security definer functions owned by the database owner may write those fields:
+the status guard rejects them from clients. Moderation resolves reports, appeals
+and abuse flags through `resolve_business_reports`, `appeal_business_review` and
+`resolve_abuse_flag`. See `docs/development/plans/our-167-169-community-verification.md`.
 Historical published listings remain visible without requiring a new image.
 See `docs/development/plans/our-113-moderation.md` and the migrations in
 `docs/sql/` for the current transitions and validation.

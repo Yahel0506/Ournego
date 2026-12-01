@@ -27,8 +27,8 @@ class BusinessPanelNameRow extends StatelessWidget {
     final color = Theme.of(context).colorScheme.onSurface;
     return Row(
       children: [
-        Expanded(child: BusinessPanelNameMarquee(name: name)),
         if (verified) const BusinessVerifiedMark(),
+        Expanded(child: BusinessPanelNameMarquee(name: name)),
         _IconAction(
           icon: Icons.ios_share_rounded,
           label: 'Compartir',

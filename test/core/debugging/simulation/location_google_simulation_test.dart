@@ -195,14 +195,26 @@ void main() {
         child: const MaterialApp(home: DebugPanel()),
       ),
     );
-    for (final key in const [
-      'debugLocationMode-deniedForever',
-      'debugGoogleOutcome-canceled',
+    for (final (open, key) in const [
+      ('debugOpenLocation', 'debugLocationMode-deniedForever'),
+      ('debugOpenGoogle', 'debugGoogleOutcome-canceled'),
     ]) {
+      final entry = find.byKey(ValueKey(open));
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
       final tile = find.byKey(ValueKey(key));
       await tester.ensureVisible(tile);
       await tester.tap(tile);
       await tester.pump();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
     }
     expect(controller.value.locationMode, LocationMode.deniedForever);
     expect(controller.value.googleOutcome, GoogleOutcome.canceled);

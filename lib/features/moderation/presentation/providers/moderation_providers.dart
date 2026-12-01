@@ -14,6 +14,7 @@ import 'package:ournego/features/moderation/domain/usecases/decide_business_revi
 import 'package:ournego/features/moderation/domain/usecases/get_report_cases_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/get_review_listings_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/get_review_log_usecase.dart';
+import 'package:ournego/features/moderation/domain/usecases/resolve_abuse_flag_usecase.dart';
 import 'package:ournego/features/moderation/domain/usecases/resolve_report_case_usecase.dart';
 
 // |---------------------------------| \\
@@ -73,6 +74,14 @@ final decideBusinessReviewUsecaseProvider =
 
 final getReportCasesUsecaseProvider = Provider<GetReportCasesUsecase>((ref) {
   return GetReportCasesUsecase(
+    repository: ref.watch(moderationRepositoryProvider),
+  );
+});
+
+final resolveAbuseFlagUsecaseProvider = Provider<ResolveAbuseFlagUsecase>((
+  ref,
+) {
+  return ResolveAbuseFlagUsecase(
     repository: ref.watch(moderationRepositoryProvider),
   );
 });
