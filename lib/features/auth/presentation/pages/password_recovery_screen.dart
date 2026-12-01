@@ -6,10 +6,11 @@ import 'package:string_validator/string_validator.dart';
 import 'package:ournego/core/ournego_text_styles.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/shared/widgets/buttons/buttons.dart';
+import 'package:ournego/shared/widgets/container_transform/show_ournego_window.dart';
 import 'package:ournego/shared/widgets/ournego_content_container.dart';
 import 'package:ournego/shared/widgets/ournego_inputs.dart';
 import 'package:ournego/shared/widgets/ournego_page_layout.dart';
-import 'package:ournego/shared/widgets/ournego_snackbars.dart';
+import 'package:ournego/shared/widgets/ournego_result_dialog.dart';
 
 class PasswordRecoveryScreen extends ConsumerStatefulWidget {
   const PasswordRecoveryScreen({super.key, this.initialEmail});
@@ -56,22 +57,50 @@ class _PasswordRecoveryScreenState
       return;
     }
 
-    result.fold(
-      (failure) {
-        setState(() {
-          _isLoading = false;
-        });
-        final message = errorMessages.getErrorMessage(failure);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(OurnegoSnackbars.error(context, message));
+    setState(() {
+      _isLoading = false;
+    });
+
+    await result.fold(
+      (failure) => _showResult(
+        kind: OurnegoResultKind.error,
+        title: 'No pudimos enviar el correo',
+        message: errorMessages.getErrorMessage(failure),
+        actionLabel: 'Entendido',
+      ),
+      (_) async {
+        await _showResult(
+          kind: OurnegoResultKind.success,
+          title: 'Correo enviado',
+          message:
+              'Enviamos un enlace para cambiar tu contraseña a '
+              '${_emailController.text.trim()}. Puede tardar un par de '
+              'minutos; si no lo ves, revisa tu carpeta de spam.',
+          actionLabel: 'Listo',
+        );
+        if (mounted) {
+          context.pop();
+        }
       },
-      (_) {
-        setState(() {
-          _isLoading = false;
-        });
-        context.pop();
-      },
+    );
+  }
+
+  Future<void> _showResult({
+    required OurnegoResultKind kind,
+    required String title,
+    required String message,
+    required String actionLabel,
+  }) {
+    return showOurnegoDialog<void>(
+      context: context,
+      builder: (dialogContext) => OurnegoResultDialog(
+        kind: kind,
+        title: title,
+        message: message,
+        actionLabel: actionLabel,
+        actionKey: ValueKey('recovery-result-${kind.name}-action'),
+        onAction: () => Navigator.of(dialogContext).pop(),
+      ),
     );
   }
 

@@ -8,6 +8,13 @@ class LocalErrorMessagesDatasource {
       return 'El correo ya está en uso.';
     } else if (failure is EmailNotVerifiedFailure) {
       return 'Tu correo aún no está verificado. Revisa tu bandeja de entrada.';
+    } else if (failure is EmailRateLimitedFailure) {
+      final seconds = failure.retryAfterSeconds;
+      final wait = seconds == null
+          ? 'unos segundos'
+          : '$seconds ${seconds == 1 ? 'segundo' : 'segundos'}';
+      return 'Pediste un correo hace muy poco. Espera $wait y vuelve a '
+          'intentarlo. El anterior ya va en camino.';
     } else if (failure is NetworkFailure) {
       return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
     } else if (failure is SessionExpiredFailure) {
