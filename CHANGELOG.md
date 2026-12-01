@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.7.0](https://github.com/Yahel0506/Ournego/compare/ournego-v0.6.0...ournego-v0.7.0) (2026-12-01)
+
+
+### Features
+
+* **auth:** show a result dialog when requesting a password reset ([d036dc8](https://github.com/Yahel0506/Ournego/commit/d036dc848da0a295ef1215e3ce6901d2e247ae85))
+* **auth:** show a result dialog when requesting a password reset ([b762a58](https://github.com/Yahel0506/Ournego/commit/b762a58aeab2d731623d803a9670da004a649b73))
+* **business:** add the community verification mark, new label and owner progress ([4e5e92a](https://github.com/Yahel0506/Ournego/commit/4e5e92a0d74a3073f00cd80dcc6cb3d9328375e9))
+* **business:** add the community verification mark, new label and owner progress ([257b696](https://github.com/Yahel0506/Ournego/commit/257b696d180f7ea8366120d4555ef3921127ccf1))
+* **business:** animate the loading and reveal of the business panel ([5c7a707](https://github.com/Yahel0506/Ournego/commit/5c7a7073e368d0cec9da8b020836010a272a0801))
+* **business:** edit the business on its own screen ([3d78f4a](https://github.com/Yahel0506/Ournego/commit/3d78f4a73740718fa176d6db2ca4e261e5ad542e))
+* **business:** manage the gallery with a menu and drag to reorder ([a61fa77](https://github.com/Yahel0506/Ournego/commit/a61fa7796a1caac36ea38c5e81332ca9831ffad5))
+* **business:** redesign the business panel and edit screens ([2989d16](https://github.com/Yahel0506/Ournego/commit/2989d1629312d5c619cf76e8f46a4da859194163))
+* **business:** redesign the business panel screen ([d7cb85e](https://github.com/Yahel0506/Ournego/commit/d7cb85ec91d2d536e015e708ec6b293a17773892))
+* **business:** watch the listing review state in realtime ([63226a1](https://github.com/Yahel0506/Ournego/commit/63226a16ba9dcf8f573272ed9fcec2350c435abb))
+
+
+### Bug Fixes
+
+* **business:** open the listing on the map from the view button ([07eb7d8](https://github.com/Yahel0506/Ournego/commit/07eb7d8e34809b875cff162af467465675836029))
+* **business:** unify the panel backdrop and fix visit navigation ([008df41](https://github.com/Yahel0506/Ournego/commit/008df41c6742f599a441df0448d8bece49def513))
+
+
+### Performance
+
+* **ui:** bake the animated background blur into pre-rendered blobs (OUR-157) ([14b91d7](https://github.com/Yahel0506/Ournego/commit/14b91d78ef51650788f1883ae469f5239a75c403))
+* **ui:** bake the animated background blur into pre-rendered blobs (OUR-157) ([f4fe9c1](https://github.com/Yahel0506/Ournego/commit/f4fe9c1caa2ab676f542299f3743844d186727c7))
+
 ## [0.6.0](https://github.com/Yahel0506/Ournego/compare/ournego-v0.5.0...ournego-v0.6.0) (2026-11-27)
 
 
