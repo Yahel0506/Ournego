@@ -30,6 +30,14 @@ class EmailAlreadyInUseFailure extends Failure {}
 // Si el nombre ya está en uso
 class UsernameAlreadyInUseFailure extends Failure {}
 
+// Si se pidieron demasiados correos seguidos y hay que esperar un poco.
+// [retryAfterSeconds] es la espera que indicó el servidor, si la dio.
+class EmailRateLimitedFailure extends Failure {
+  EmailRateLimitedFailure({this.retryAfterSeconds});
+
+  final int? retryAfterSeconds;
+}
+
 // Si el correo aún no ha sido verificado
 class EmailNotVerifiedFailure extends Failure {}
 
