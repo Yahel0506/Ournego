@@ -212,7 +212,11 @@ class _BusinessPanelDashboardWidgetState
           if (ref.watch(businessOpenReportSummaryProvider(business.id)).value
               case final summary?) ...[
             const SizedBox(height: 16),
-            BusinessOpenReportsNotice(summary: summary),
+            BusinessOpenReportsNotice(
+              summary: summary,
+              appealRequestedAt: business.appealRequestedAt,
+              onAppeal: _isSaving ? null : () => _appeal(business),
+            ),
           ],
         ],
         if (status != BusinessReviewStatus.approved) ...[

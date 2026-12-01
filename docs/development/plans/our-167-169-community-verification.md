@@ -124,3 +124,31 @@ back): `docs/sql/tests/2026-11-30_business_abuse_detection_test.sql`.
 > comunidad confirma los negocios con la pregunta «¿Conoces este negocio?» y los
 > que reúnen suficientes confirmaciones reciben una palomita. Puedes reportar
 > negocios y, si ocultan el tuyo por error, pedir una revisión desde tu panel.
+
+## Ajustes tras la primera ronda de pruebas (migración 2026-12-01)
+
+Migración: `docs/sql/2026-12-01_business_appeal_open_reports.sql`. Test (con
+rollback): `docs/sql/tests/2026-12-01_business_appeal_open_reports_test.sql`.
+
+- La insignia de verificado es un sello azul (`businessVerifiedColor`, 24 px) a la
+  **izquierda** del nombre, en la ficha y en el panel. Al tocarla, el diálogo solo
+  muestra la insignia junto a «Negocio verificado» y la frase «La existencia de
+  este negocio ha sido confirmada por varias personas de la comunidad.».
+- La tarjeta de progreso del dueño tiene una barra para las confirmaciones y otra
+  para los días («3 de 7 días»), en el mismo recuadro. `get_business_verification_progress`
+  devuelve `window_days`; la barra de días desaparece cuando ya no faltan días.
+- El dueño puede pedir revisión también en un negocio publicado con reportes
+  abiertos (antes solo oculto): `appeal_business_review` acepta `under_review` o
+  `approved` con reportes abiertos y registra `appeal` con `from = to = status`.
+  La apelación se limpia al resolver los reportes o al salir de
+  `approved` / `under_review`. El botón vive en el aviso «Reportes por revisar».
+- Pedir publicación (`Solicitar publicación`) sigue siendo solo para negocios
+  rechazados o retirados.
+
+Segunda ronda de pruebas: el diálogo de la insignia vuelve a tener el botón
+«Entendido». En la ficha del negocio, «Compartir» pasó al menú de los tres puntos
+(que ahora siempre aparece; «Reportar negocio» sigue solo para visitantes con
+sesión que no son el dueño). Las opciones del menú y los motivos del reporte usan
+`OurnegoBrickGroup` (`lib/shared/widgets/ournego_brick_group.dart`), la misma
+distribución en «ladrillos» del diálogo de ajustes; el motivo elegido se tiñe y
+lleva una palomita.
