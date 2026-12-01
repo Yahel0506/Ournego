@@ -1,27 +1,15 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ournego/core/failures.dart';
 import 'package:ournego/core/theme/ournego_theme.dart';
 import 'package:ournego/features/business/domain/entities/business_verification_progress.dart';
-import 'package:ournego/features/business/domain/repositories/business_trust_repository.dart';
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
 import 'package:ournego/features/business/presentation/widgets/business_trust_marks_widget.dart';
 import 'package:ournego/features/business/presentation/widgets/business_verification_progress_card_widget.dart';
 import 'package:ournego/features/map/presentation/widgets/floating_sheet/components/sheet_header.dart';
 
-class _FakeTrustRepository implements BusinessTrustRepository {
-  _FakeTrustRepository(this.progress);
-
-  final BusinessVerificationProgress progress;
-
-  @override
-  Future<Either<Failure, BusinessVerificationProgress>>
-  getVerificationProgress({required String businessId}) async =>
-      Right(progress);
-}
+import '../../../../fakes/fake_business_trust_repository.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -154,7 +142,7 @@ void main() {
         const BusinessVerificationProgressCard(businessId: 'b1'),
         overrides: [
           businessTrustRepositoryProvider.overrideWithValue(
-            _FakeTrustRepository(progress),
+            FakeBusinessTrustRepository(progress),
           ),
           ownedBusinessProvider.overrideWith((ref) async => null),
         ],

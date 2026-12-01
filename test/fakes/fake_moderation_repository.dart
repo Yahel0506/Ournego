@@ -3,6 +3,8 @@ import 'package:dartz/dartz.dart';
 import 'package:ournego/core/failures.dart';
 import 'package:ournego/features/business/domain/entities/app_schedule.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
+import 'package:ournego/features/business/domain/entities/business_report_reason.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
 import 'package:ournego/features/moderation/domain/entities/review_decision.dart';
 import 'package:ournego/features/moderation/domain/entities/review_listing.dart';
 import 'package:ournego/features/moderation/domain/entities/review_log_entry.dart';
@@ -45,6 +47,39 @@ ReviewListing fakeReviewListing(
   );
 }
 
+ReportCase fakeReportCase(
+  String id, {
+  BusinessReviewStatus status = BusinessReviewStatus.underReview,
+  bool appeal = false,
+  bool own = false,
+  int reporters = 3,
+}) {
+  return ReportCase(
+    businessId: id,
+    name: 'Negocio $id',
+    address: 'Calle $id',
+    status: status,
+    appealRequestedAt: appeal ? DateTime(2026, 11, 30) : null,
+    isOwnBusiness: own,
+    reporters: reporters,
+    reasons: const [
+      ReportCaseReason(
+        reason: BusinessReportReason.noExists,
+        count: 3,
+        notes: ['No lo encuentro'],
+      ),
+    ],
+  );
+}
+
+class ResolveCall {
+  ResolveCall(this.businessId, this.decision, this.reason);
+
+  final String businessId;
+  final ReportCaseDecision decision;
+  final String? reason;
+}
+
 class DecisionCall {
   DecisionCall(this.businessId, this.decision, this.reason);
 
@@ -61,16 +96,20 @@ class FakeModerationRepository implements ModerationRepository {
     List<ReviewListing>? pending,
     List<ReviewListing>? approved,
     List<ReviewListing>? underReview,
+    List<ReportCase>? reportCases,
     this.log = const [],
     this.decideFailure,
   }) : pending = pending ?? [],
        approved = approved ?? [],
-       underReview = underReview ?? [];
+       underReview = underReview ?? [],
+       reportCases = reportCases ?? [];
 
   bool reviewer;
   final List<ReviewListing> pending;
   final List<ReviewListing> approved;
   final List<ReviewListing> underReview;
+  final List<ReportCase> reportCases;
+  final List<ResolveCall> resolveCalls = [];
   List<ReviewLogEntry> log;
   Failure? decideFailure;
   final List<DecisionCall> calls = [];
@@ -135,6 +174,23 @@ class FakeModerationRepository implements ModerationRepository {
           BusinessReviewStatus.withdrawn:
         break;
     }
+    return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, List<ReportCase>>> getReportCases() async =>
+      Right(reviewer ? List.of(reportCases) : const []);
+
+  @override
+  Future<Either<Failure, void>> resolveReportCase({
+    required String businessId,
+    required ReportCaseDecision decision,
+    String? reason,
+  }) async {
+    resolveCalls.add(ResolveCall(businessId, decision, reason));
+    final failure = decideFailure;
+    if (failure != null) return Left(failure);
+    reportCases.removeWhere((c) => c.businessId == businessId);
     return const Right(null);
   }
 }

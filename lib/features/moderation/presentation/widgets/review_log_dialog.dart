@@ -11,16 +11,26 @@ import 'package:ournego/shared/widgets/ournego_form_dialog.dart';
 
 /// Every status change of a listing: what, who, when and why.
 class ReviewLogDialog extends ConsumerWidget {
-  const ReviewLogDialog({super.key, required this.listing});
+  const ReviewLogDialog({
+    super.key,
+    required this.businessId,
+    required this.name,
+  });
 
-  final ReviewListing listing;
+  /// History of a queue listing.
+  ReviewLogDialog.forListing({super.key, required ReviewListing listing})
+    : businessId = listing.id,
+      name = listing.name;
+
+  final String businessId;
+  final String name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final log = ref.watch(reviewLogProvider(listing.id));
+    final log = ref.watch(reviewLogProvider(businessId));
 
     return OurnegoFormDialog(
-      title: 'Historial de «${listing.name}»',
+      title: 'Historial de «$name»',
       maxWidth: 440,
       primaryAction: OurnegoDialogAction(
         label: 'Cerrar',
@@ -64,9 +74,9 @@ class ReviewLogDialog extends ConsumerWidget {
                         '${formatReviewDateTime(entry.createdAt)}',
                         style: OurnegoTextStyles.caption,
                       ),
-                      if (entry.reason != null)
+                      if (reviewLogEntryDetail(entry) != null)
                         Text(
-                          'Motivo: ${entry.reason}',
+                          'Motivo: ${reviewLogEntryDetail(entry)}',
                           style: OurnegoTextStyles.bodyCompact,
                         ),
                     ],

@@ -6,10 +6,12 @@ import 'package:ournego/core/failures.dart';
 import 'package:ournego/core/theme/ournego_theme.dart';
 import 'package:ournego/features/auth/presentation/providers/auth_providers.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
 import 'package:ournego/features/moderation/domain/entities/review_decision.dart';
 import 'package:ournego/features/moderation/domain/entities/review_log_entry.dart';
 import 'package:ournego/features/moderation/presentation/pages/moderation_screen.dart';
 import 'package:ournego/features/moderation/presentation/providers/moderation_providers.dart';
+import 'package:ournego/shared/widgets/buttons/buttons.dart';
 
 import '../../../fakes/fake_moderation_repository.dart';
 
@@ -71,53 +73,43 @@ void main() {
     expect(find.byKey(const Key('withdrawButton_a')), findsNothing);
   });
 
-  testWidgets('review tab restores a listing from a narrow screen', (
+  testWidgets('reports tab lists cases with appeals first and dismisses', (
     tester,
   ) async {
     final repo = FakeModerationRepository(
-      underReview: [
-        fakeReviewListing('a', status: BusinessReviewStatus.underReview),
-      ],
+      reportCases: [fakeReportCase('a'), fakeReportCase('b', appeal: true)],
     );
     await pump(tester, repo, size: const Size(320, 1200));
 
     await tester.tap(find.byKey(const Key('moderationTabUnderReview')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('reviewListingCard_a')), findsOneWidget);
-    expect(find.byKey(const Key('restoreButton_a')), findsOneWidget);
-    expect(
-      find.byKey(const Key('withdrawUnderReviewButton_a')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('approveButton_a')), findsNothing);
+    expect(find.byKey(const Key('reportCaseAppealMark')), findsOneWidget);
+    expect(find.text('No existe / es falso (3)'), findsNWidgets(2));
+    expect(find.textContaining('3 personas'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const Key('restoreButton_a')));
+    await tester.tap(find.byKey(const Key('reportCaseDismissButton')).first);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('confirmRestoreButton')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('confirmRestoreButton')));
+    await tester.tap(find.byKey(const Key('confirmDismissReportsButton')));
     await tester.pumpAndSettle();
 
-    expect(repo.calls.single.decision, ReviewDecision.restore);
-    expect(repo.calls.single.reason, isNull);
-    expect(repo.approved.single.id, 'a');
-    expect(find.byKey(const Key('moderationEmpty')), findsOneWidget);
+    expect(repo.resolveCalls.single.decision, ReportCaseDecision.dismiss);
+    expect(repo.resolveCalls.single.reason, isNull);
+    expect(repo.reportCases.length, 1);
   });
 
-  testWidgets('withdrawing a community review requires a reason', (
-    tester,
-  ) async {
-    final repo = FakeModerationRepository(
-      underReview: [
-        fakeReviewListing('a', status: BusinessReviewStatus.underReview),
-      ],
-    );
+  testWidgets('upholding a case requires a reason', (tester) async {
+    final repo = FakeModerationRepository(reportCases: [fakeReportCase('a')]);
     await pump(tester, repo);
 
     await tester.tap(find.byKey(const Key('moderationTabUnderReview')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('withdrawUnderReviewButton_a')));
+    await tester.tap(find.byKey(const Key('reportCaseUpholdButton')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmReasonButton')));
+    await tester.pumpAndSettle();
+    expect(repo.resolveCalls, isEmpty);
+
     await tester.enterText(
       find.byKey(const Key('reviewReasonField')),
       'Reporte confirmado',
@@ -125,8 +117,25 @@ void main() {
     await tester.tap(find.byKey(const Key('confirmReasonButton')));
     await tester.pumpAndSettle();
 
-    expect(repo.calls.single.decision, ReviewDecision.withdrawUnderReview);
-    expect(repo.calls.single.reason, 'Reporte confirmado');
+    expect(repo.resolveCalls.single.decision, ReportCaseDecision.uphold);
+    expect(repo.resolveCalls.single.reason, 'Reporte confirmado');
+  });
+
+  testWidgets('a reviewer cannot resolve the reports of their own business', (
+    tester,
+  ) async {
+    final repo = FakeModerationRepository(
+      reportCases: [fakeReportCase('a', own: true)],
+    );
+    await pump(tester, repo);
+
+    await tester.tap(find.byKey(const Key('moderationTabUnderReview')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reportCaseOwnNotice')), findsOneWidget);
+    final button = tester.widget<OurnegoButton>(
+      find.byKey(const Key('reportCaseDismissButton')),
+    );
+    expect(button.onPressed, isNull);
   });
 
   testWidgets('shows an empty state', (tester) async {

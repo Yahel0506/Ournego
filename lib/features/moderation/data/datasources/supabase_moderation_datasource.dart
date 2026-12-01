@@ -97,4 +97,37 @@ class SupabaseModerationDatasource {
       rethrow;
     }
   }
+
+  /// Calls `list_report_cases` (reviewers only).
+  Future<List<Map<String, dynamic>>> getReportCases() async {
+    final response = await _supabase.rpc('list_report_cases');
+    return (response as List<dynamic>? ?? const [])
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  /// Calls `resolve_business_reports`; the server checks the reviewer, the own
+  /// business rule and the reason.
+  Future<void> resolveReportCase({
+    required String businessId,
+    required String decision,
+    String? reason,
+  }) async {
+    try {
+      await _supabase.rpc(
+        'resolve_business_reports',
+        params: {
+          'p_business_id': businessId,
+          'p_decision': decision,
+          'p_reason': reason,
+        },
+      );
+    } on PostgrestException catch (e) {
+      final code = (e.code ?? '').toLowerCase();
+      if (code == '42501') throw ModerationNotAuthorizedException();
+      if (code == '23514') throw ModerationReasonRequiredException();
+      if (code == 'p0001' || code == 'p0002') throw ModerationStaleException();
+      rethrow;
+    }
+  }
 }

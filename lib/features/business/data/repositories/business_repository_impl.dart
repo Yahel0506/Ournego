@@ -166,6 +166,7 @@ class BusinessRepositoryImpl implements BusinessRepository {
         reviewedAt: _parseDate(data['reviewed_at']),
         publishedAt: _parseDate(data['published_at']),
         verifiedAt: _parseDate(data['verified_at']),
+        appealRequestedAt: _parseDate(data['appeal_requested_at']),
       );
       return Right(profile);
     } catch (e) {

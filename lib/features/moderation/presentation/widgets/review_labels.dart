@@ -10,7 +10,24 @@ String formatReviewDateTime(DateTime date) {
 }
 
 /// What happened in one history row, in the reviewer's words.
+/// Codes the server writes as the reason of a row that does not change status.
+const _logCodes = {
+  'verified': 'Palomita otorgada por la comunidad',
+  'verification_revoked': 'Palomita retirada',
+  'appeal': 'La dueña pidió revisión',
+  'reports_dismissed': 'Reportes descartados',
+  'reports': 'Ocultada por reportes de la comunidad',
+};
+
+/// The reason to show under a history row, or null when it is only a code.
+String? reviewLogEntryDetail(ReviewLogEntry entry) =>
+    _logCodes.containsKey(entry.reason) ? null : entry.reason;
+
 String reviewLogEntryLabel(ReviewLogEntry entry) {
+  final code = _logCodes[entry.reason];
+  if (code != null && (entry.from == entry.to || entry.reason == 'reports')) {
+    return code;
+  }
   final byReviewer = entry.actorRole == ReviewActorRole.reviewer;
   switch (entry.to) {
     case BusinessReviewStatus.pending:

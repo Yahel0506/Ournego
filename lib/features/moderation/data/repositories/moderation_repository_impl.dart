@@ -6,6 +6,8 @@ import 'package:ournego/features/business/domain/entities/app_schedule.dart';
 import 'package:ournego/features/business/domain/entities/business_review_status.dart';
 import 'package:ournego/features/moderation/data/datasources/supabase_moderation_datasource.dart';
 import 'package:ournego/features/moderation/data/errors/moderation_exceptions.dart';
+import 'package:ournego/features/business/domain/entities/business_report_reason.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
 import 'package:ournego/features/moderation/domain/entities/review_decision.dart';
 import 'package:ournego/features/moderation/domain/entities/review_listing.dart';
 import 'package:ournego/features/moderation/domain/entities/review_log_entry.dart';
@@ -77,6 +79,64 @@ class ModerationRepositoryImpl implements ModerationRepository {
     } catch (e) {
       return Left(_readFailure(e));
     }
+  }
+
+  @override
+  Future<Either<Failure, List<ReportCase>>> getReportCases() async {
+    try {
+      final rows = await datasource.getReportCases();
+      return Right(rows.map(parseReportCase).toList(growable: false));
+    } catch (e) {
+      return Left(_readFailure(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> resolveReportCase({
+    required String businessId,
+    required ReportCaseDecision decision,
+    String? reason,
+  }) async {
+    try {
+      await datasource.resolveReportCase(
+        businessId: businessId,
+        decision: decision.wire,
+        reason: reason,
+      );
+      return const Right(null);
+    } on ModerationNotAuthorizedException {
+      return Left(ModerationNotAuthorizedFailure());
+    } on ModerationReasonRequiredException {
+      return Left(ModerationReasonRequiredFailure());
+    } on ModerationStaleException {
+      return Left(ModerationStaleFailure());
+    } catch (e) {
+      return Left(_readFailure(e));
+    }
+  }
+
+  static ReportCase parseReportCase(Map<String, dynamic> row) {
+    return ReportCase(
+      businessId: row['business_id'] as String? ?? '',
+      name: row['name'] as String? ?? '',
+      address: row['address'] as String? ?? '',
+      status: BusinessReviewStatus.fromWire(row['status'] as String?),
+      appealRequestedAt: _parseDate(row['appeal_requested_at']),
+      isOwnBusiness: row['own_business'] as bool? ?? false,
+      reporters: (row['reporters'] as num?)?.toInt() ?? 0,
+      reasons: [
+        for (final raw in row['reasons'] as List<dynamic>? ?? const [])
+          ReportCaseReason(
+            reason: BusinessReportReason.tryFromWire(
+              (raw as Map)['reason'] as String?,
+            ),
+            count: (raw['count'] as num?)?.toInt() ?? 0,
+            notes: (raw['notes'] as List<dynamic>? ?? const [])
+                .whereType<String>()
+                .toList(growable: false),
+          ),
+      ],
+    );
   }
 
   static ReviewListing parseListing(Map<String, dynamic> row) {

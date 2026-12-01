@@ -9,6 +9,9 @@ import 'package:ournego/features/business/domain/entities/business_review_status
 import 'package:ournego/features/moderation/domain/entities/review_decision.dart';
 import 'package:ournego/features/moderation/domain/entities/review_listing.dart';
 import 'package:ournego/features/moderation/presentation/providers/moderation_providers.dart';
+import 'package:ournego/features/moderation/domain/entities/report_case.dart';
+import 'package:ournego/features/moderation/presentation/widgets/report_case_card.dart';
+import 'package:ournego/features/moderation/presentation/widgets/report_case_flow.dart';
 import 'package:ournego/features/moderation/presentation/widgets/review_decision_flow.dart';
 import 'package:ournego/features/moderation/presentation/widgets/review_listing_card.dart';
 import 'package:ournego/features/moderation/presentation/widgets/review_log_dialog.dart';
@@ -47,7 +50,27 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
     if (changed) {
       ref.invalidate(reviewListingsProvider(BusinessReviewStatus.pending));
       ref.invalidate(reviewListingsProvider(BusinessReviewStatus.approved));
-      ref.invalidate(reviewListingsProvider(BusinessReviewStatus.underReview));
+      ref.invalidate(reportCasesProvider);
+    }
+  }
+
+  Future<void> _resolveCase(
+    ReportCase reportCase,
+    ReportCaseDecision decision,
+  ) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final changed = await runReportCaseResolution(
+      context,
+      ref,
+      reportCase: reportCase,
+      decision: decision,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (changed) {
+      ref.invalidate(reportCasesProvider);
+      ref.invalidate(reviewListingsProvider(BusinessReviewStatus.approved));
     }
   }
 
@@ -86,7 +109,10 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
                   key: const Key('moderationRefreshButton'),
                   icon: Icons.refresh_rounded,
                   semanticLabel: 'Actualizar',
-                  onPressed: () => ref.invalidate(reviewListingsProvider(_tab)),
+                  onPressed: () {
+                    ref.invalidate(reviewListingsProvider(_tab));
+                    ref.invalidate(reportCasesProvider);
+                  },
                 ),
             ],
           ),
@@ -114,9 +140,18 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
                   isSaving: _isSaving,
                   onTab: (tab) => setState(() => _tab = tab),
                   onDecision: _decide,
+                  onCaseDecision: _resolveCase,
                   onHistory: (listing) => showOurnegoDialog<void>(
                     context: context,
-                    builder: (_) => ReviewLogDialog(listing: listing),
+                    builder: (_) =>
+                        ReviewLogDialog.forListing(listing: listing),
+                  ),
+                  onCaseHistory: (reportCase) => showOurnegoDialog<void>(
+                    context: context,
+                    builder: (_) => ReviewLogDialog(
+                      businessId: reportCase.businessId,
+                      name: reportCase.name,
+                    ),
                   ),
                 );
               },
@@ -134,18 +169,25 @@ class _Queue extends ConsumerWidget {
     required this.isSaving,
     required this.onTab,
     required this.onDecision,
+    required this.onCaseDecision,
     required this.onHistory,
+    required this.onCaseHistory,
   });
 
   final BusinessReviewStatus tab;
   final bool isSaving;
   final ValueChanged<BusinessReviewStatus> onTab;
   final void Function(ReviewListing, ReviewDecision) onDecision;
+  final void Function(ReportCase, ReportCaseDecision) onCaseDecision;
   final ValueChanged<ReviewListing> onHistory;
+  final ValueChanged<ReportCase> onCaseHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final listings = ref.watch(reviewListingsProvider(tab));
+    final isReports = tab == BusinessReviewStatus.underReview;
+    final listings = isReports
+        ? const AsyncValue<List<ReviewListing>>.data([])
+        : ref.watch(reviewListingsProvider(tab));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,7 +204,7 @@ class _Queue extends ConsumerWidget {
             ),
             OurnegoChip<void>.filter(
               key: const Key('moderationTabUnderReview'),
-              label: 'En revisión',
+              label: 'Reportes',
               selected: tab == BusinessReviewStatus.underReview,
               onSelected: (_) => onTab(BusinessReviewStatus.underReview),
             ),
@@ -176,58 +218,114 @@ class _Queue extends ConsumerWidget {
         ),
         const SizedBox(height: OurnegoSpacingTokens.sm),
         Expanded(
-          child: listings.when(
-            loading: () =>
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            error: (_, _) => _Message(
-              key: const Key('moderationError'),
-              text: 'No pudimos cargar la lista.',
-              onRetry: () => ref.invalidate(reviewListingsProvider(tab)),
-            ),
-            data: (items) {
-              if (items.isEmpty) {
-                return _Message(
-                  key: const Key('moderationEmpty'),
-                  text: switch (tab) {
-                    BusinessReviewStatus.pending =>
-                      'No hay solicitudes pendientes.',
-                    BusinessReviewStatus.approved =>
-                      'No hay fichas publicadas.',
-                    BusinessReviewStatus.underReview =>
-                      'No hay negocios en revisión comunitaria.',
-                    BusinessReviewStatus.rejected =>
-                      'No hay fichas rechazadas.',
-                    BusinessReviewStatus.withdrawn =>
-                      'No hay fichas retiradas.',
+          child: isReports
+              ? _ReportCases(
+                  isSaving: isSaving,
+                  onDecision: onCaseDecision,
+                  onHistory: onCaseHistory,
+                )
+              : listings.when(
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  error: (_, _) => _Message(
+                    key: const Key('moderationError'),
+                    text: 'No pudimos cargar la lista.',
+                    onRetry: () => ref.invalidate(reviewListingsProvider(tab)),
+                  ),
+                  data: (items) {
+                    if (items.isEmpty) {
+                      return _Message(
+                        key: const Key('moderationEmpty'),
+                        text: switch (tab) {
+                          BusinessReviewStatus.pending =>
+                            'No hay solicitudes pendientes.',
+                          BusinessReviewStatus.approved =>
+                            'No hay fichas publicadas.',
+                          BusinessReviewStatus.underReview =>
+                            'No hay negocios en revisión comunitaria.',
+                          BusinessReviewStatus.rejected =>
+                            'No hay fichas rechazadas.',
+                          BusinessReviewStatus.withdrawn =>
+                            'No hay fichas retiradas.',
+                        },
+                      );
+                    }
+                    return ListView.builder(
+                      itemCount: items.length,
+                      itemBuilder: (_, index) {
+                        final listing = items[index];
+                        return ReviewListingCard(
+                          listing: listing,
+                          enabled: !isSaving,
+                          onApprove: () =>
+                              onDecision(listing, ReviewDecision.approve),
+                          onReject: () =>
+                              onDecision(listing, ReviewDecision.reject),
+                          onWithdraw: () => onDecision(
+                            listing,
+                            listing.status == BusinessReviewStatus.underReview
+                                ? ReviewDecision.withdrawUnderReview
+                                : ReviewDecision.withdraw,
+                          ),
+                          onRestore: () =>
+                              onDecision(listing, ReviewDecision.restore),
+                          onHistory: () => onHistory(listing),
+                        );
+                      },
+                    );
                   },
-                );
-              }
-              return ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (_, index) {
-                  final listing = items[index];
-                  return ReviewListingCard(
-                    listing: listing,
-                    enabled: !isSaving,
-                    onApprove: () =>
-                        onDecision(listing, ReviewDecision.approve),
-                    onReject: () => onDecision(listing, ReviewDecision.reject),
-                    onWithdraw: () => onDecision(
-                      listing,
-                      listing.status == BusinessReviewStatus.underReview
-                          ? ReviewDecision.withdrawUnderReview
-                          : ReviewDecision.withdraw,
-                    ),
-                    onRestore: () =>
-                        onDecision(listing, ReviewDecision.restore),
-                    onHistory: () => onHistory(listing),
-                  );
-                },
-              );
-            },
-          ),
+                ),
         ),
       ],
+    );
+  }
+}
+
+class _ReportCases extends ConsumerWidget {
+  const _ReportCases({
+    required this.isSaving,
+    required this.onDecision,
+    required this.onHistory,
+  });
+
+  final bool isSaving;
+  final void Function(ReportCase, ReportCaseDecision) onDecision;
+  final ValueChanged<ReportCase> onHistory;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cases = ref.watch(reportCasesProvider);
+    return cases.when(
+      loading: () =>
+          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      error: (_, _) => _Message(
+        key: const Key('moderationError'),
+        text: 'No pudimos cargar los reportes.',
+        onRetry: () => ref.invalidate(reportCasesProvider),
+      ),
+      data: (items) {
+        if (items.isEmpty) {
+          return const _Message(
+            key: Key('moderationEmpty'),
+            text: 'No hay reportes por resolver.',
+          );
+        }
+        return ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (_, index) {
+            final reportCase = items[index];
+            return ReportCaseCard(
+              reportCase: reportCase,
+              enabled: !isSaving,
+              onDismiss: () =>
+                  onDecision(reportCase, ReportCaseDecision.dismiss),
+              onUphold: () => onDecision(reportCase, ReportCaseDecision.uphold),
+              onHistory: () => onHistory(reportCase),
+            );
+          },
+        );
+      },
     );
   }
 }

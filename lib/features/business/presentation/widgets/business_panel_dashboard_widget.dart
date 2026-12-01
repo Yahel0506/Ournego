@@ -8,6 +8,7 @@ import 'package:ournego/features/business/domain/entities/business_review_status
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/features/business/presentation/providers/business_providers.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_header.dart';
+import 'package:ournego/features/business/presentation/widgets/business_open_reports_notice_widget.dart';
 import 'package:ournego/features/business/presentation/widgets/business_verification_progress_card_widget.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_background.dart';
 import 'package:ournego/features/business/presentation/widgets/business_panel/business_panel_loading.dart';
@@ -70,6 +71,26 @@ class _BusinessPanelDashboardWidgetState
         result.isRight()
             ? 'Solicitud enviada. Te mostraremos aquí el resultado de la '
                   'revisión.'
+            : 'No se pudo enviar la solicitud. Intenta nuevamente.',
+      ),
+    );
+  }
+
+  Future<void> _appeal(OwnedBusinessProfile business) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    final result = await ref
+        .read(appealBusinessReviewUsecaseProvider)
+        .call(businessId: business.id);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    ref.invalidate(ownedBusinessProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      OurnegoSnackbars.info(
+        context,
+        result.isRight()
+            ? 'Pedimos que revisen tu negocio. Te mostraremos aquí el '
+                  'resultado.'
             : 'No se pudo enviar la solicitud. Intenta nuevamente.',
       ),
     );
@@ -188,6 +209,11 @@ class _BusinessPanelDashboardWidgetState
         if (status == BusinessReviewStatus.approved) ...[
           const SizedBox(height: 16),
           BusinessVerificationProgressCard(businessId: business.id),
+          if (ref.watch(businessOpenReportSummaryProvider(business.id)).value
+              case final summary?) ...[
+            const SizedBox(height: 16),
+            BusinessOpenReportsNotice(summary: summary),
+          ],
         ],
         if (status != BusinessReviewStatus.approved) ...[
           const SizedBox(height: 16),
@@ -198,6 +224,17 @@ class _BusinessPanelDashboardWidgetState
               onRequestReview: _isSaving
                   ? null
                   : () => _requestReview(business),
+              onAppeal: _isSaving ? null : () => _appeal(business),
+              reportReasons: status == BusinessReviewStatus.underReview
+                  ? (ref
+                            .watch(
+                              businessOpenReportSummaryProvider(business.id),
+                            )
+                            .value
+                            ?.keys
+                            .toList() ??
+                        const [])
+                  : const [],
             ),
           ),
         ],

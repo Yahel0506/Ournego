@@ -12,6 +12,7 @@ import 'package:ournego/features/business/data/repositories/business_report_repo
 import 'package:ournego/features/business/data/repositories/business_repository_impl.dart';
 import 'package:ournego/features/business/data/repositories/business_trust_repository_impl.dart';
 import 'package:ournego/features/business/domain/entities/business_confirmation_answer.dart';
+import 'package:ournego/features/business/domain/entities/business_report_reason.dart';
 import 'package:ournego/features/business/domain/entities/business_verification_progress.dart';
 import 'package:ournego/features/business/domain/entities/owned_business_profile.dart';
 import 'package:ournego/features/business/domain/entities/business_panel_metrics.dart';
@@ -23,6 +24,8 @@ import 'package:ournego/features/business/domain/usecases/check_if_owner_usecase
 import 'package:ournego/features/business/domain/usecases/delete_business_image_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/delete_business_phone_number_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_addresses_suggestions_usecase.dart';
+import 'package:ournego/features/business/domain/usecases/appeal_business_review_usecase.dart';
+import 'package:ournego/features/business/domain/usecases/get_business_open_report_summary_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_business_verification_progress_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_my_business_confirmation_usecase.dart';
 import 'package:ournego/features/business/domain/usecases/get_owned_business_usecase.dart';
@@ -223,6 +226,18 @@ final submitBusinessConfirmationUsecaseProvider =
       return SubmitBusinessConfirmationUsecase(repository: repository);
     });
 
+final appealBusinessReviewUsecaseProvider =
+    Provider<AppealBusinessReviewUsecase>((ref) {
+      final repository = ref.watch(businessTrustRepositoryProvider);
+      return AppealBusinessReviewUsecase(repository: repository);
+    });
+
+final getBusinessOpenReportSummaryUsecaseProvider =
+    Provider<GetBusinessOpenReportSummaryUsecase>((ref) {
+      final repository = ref.watch(businessTrustRepositoryProvider);
+      return GetBusinessOpenReportSummaryUsecase(repository: repository);
+    });
+
 final getBusinessVerificationProgressUsecaseProvider =
     Provider<GetBusinessVerificationProgressUsecase>((ref) {
       final repository = ref.watch(businessTrustRepositoryProvider);
@@ -291,6 +306,20 @@ final businessVerificationProgressProvider =
         getBusinessVerificationProgressUsecaseProvider,
       )(businessId: businessId);
       return result.fold((failure) => throw failure, (progress) => progress);
+    });
+
+/// Open reports of an owned listing by reason (counts only). Refreshed with the
+/// owned listing.
+final businessOpenReportSummaryProvider =
+    FutureProvider.family<Map<BusinessReportReason, int>, String>((
+      ref,
+      businessId,
+    ) async {
+      ref.watch(ownedBusinessProvider);
+      final result = await ref.read(
+        getBusinessOpenReportSummaryUsecaseProvider,
+      )(businessId: businessId);
+      return result.fold((failure) => throw failure, (summary) => summary);
     });
 
 /// The signed-in user's answer to "¿Conoces este negocio?" for one business.
