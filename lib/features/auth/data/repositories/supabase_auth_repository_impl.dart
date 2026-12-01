@@ -172,6 +172,15 @@ class AuthRepositoryImpl implements AuthRepository {
       return const Right(null);
     } on AuthException catch (e) {
       debugPrint('AuthException in sendPasswordResetEmail: ${e.message}');
+      if (e.code == 'over_email_send_rate_limit' || e.statusCode == '429') {
+        // The server words it as "...only request this after 9 seconds."
+        final seconds = RegExp(r'after (\d+) seconds').firstMatch(e.message);
+        return Left(
+          EmailRateLimitedFailure(
+            retryAfterSeconds: int.tryParse(seconds?.group(1) ?? ''),
+          ),
+        );
+      }
       return Left(_failureFor(e));
     } catch (e) {
       debugPrint('Error in sendPasswordResetEmail: $e');
